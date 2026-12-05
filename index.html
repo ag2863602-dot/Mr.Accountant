@@ -69,11 +69,14 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   <a class="nav-link" onclick="showSection('notes-treasury',this)">خزينة أوراق القبض</a>
   <a class="nav-link" onclick="showSection('collection-notes',this)">شيكات تحت التحصيل</a>
   <a class="nav-link" onclick="showSection('journal-entries',this)">القيود اليومية</a>
-  <a class="nav-link" onclick="showSection('reports',this)">التقارير</a></div>
+  <a class="nav-link" onclick="showSection('reports',this)">التقارير</a>
+  <a class="nav-link" onclick="showSection('saudi-vat',this)">إقرار ضريبة القيمة المضافة</a>
+  <a class="nav-link" onclick="showSection('saudi-zakat',this)">إقرار الزكاة</a></div>
   <a class="nav-link" onclick="toggleMenu('sales-menu')"><i class="fas fa-shopping-cart"></i> المبيعات والعملاء</a>
   <div id="sales-menu" class="sub-menu">
   <a class="nav-link" id="link-cust" onclick="showSection('customers-mgmt',this)">إدارة العملاء</a>
   <a class="nav-link" onclick="showSection('sales-invoice',this)">إنشاء فاتورة</a>
+  <a class="nav-link" onclick="showSection('saudi-einv',this)">الفاتورة الإلكترونية (ZATCA)</a>
   <a class="nav-link" onclick="showSection('sales-returns',this)">مردودات المبيعات</a>
   <a class="nav-link" onclick="showSection('customer-statement',this)">كشف حساب العملاء</a></div>
   <a class="nav-link" onclick="toggleMenu('pur-menu')"><i class="fas fa-shopping-bag"></i> المشتريات والموردين</a>
@@ -185,6 +188,87 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   <table class="table table-bordered"><thead><tr><th>كود الصنف</th><th style="width:110px">الكمية</th><th style="width:130px">السعر</th><th style="width:110px">الضريبة %</th><th style="width:150px">الإجمالي بعد الضريبة</th><th style="width:50px"><button class="btn btn-sm btn-success" onclick="addInvRow()">+</button></th></tr></thead><tbody id="inv-rows"></tbody><tfoot><tr class="fw-bold bg-light"><td colspan="4" class="text-end">الإجمالي النهائي:</td><td id="inv-grand-total" colspan="2">0.00</td></tr></tfoot></table>
   <button class="btn btn-primary mt-2" id="inv-save-btn" onclick="saveSalesInvoice()">حفظ الفاتورة وإنشاء إذن صرف</button></div>
   <h5 class="mt-4">الفواتير المسجلة</h5><table class="table table-striped bg-white"><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>حالة الدفع</th><th>الإجمالي</th><th>حالة الصرف</th><th style="width:160px">إجراءات</th></tr></thead><tbody id="invoices-table"></tbody></table></div>
+  <div id="saudi-einv" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3"><h2>الفاتورة الإلكترونية — ZATCA</h2>
+  <span class="badge bg-primary p-2"><i class="fas fa-link"></i> المرحلة الثانية: الربط والفحص</span></div>
+  <div class="row g-3 mb-3"><div class="col-md-8"><div class="card p-3 h-100"><div class="small text-muted">البائع (من الإعدادات)</div><div class="fw-bold fs-5" id="sei-seller-name">—</div><div>الرقم الضريبي: <b id="sei-seller-vat">—</b></div></div></div>
+  <div class="col-md-4"><div class="card p-3 h-100 bg-light"><div class="fw-bold mb-1"><i class="fas fa-lock text-danger"></i> قواعد ثابتة</div><ul class="small mb-0 ps-3"><li>ترقيم تسلسلي بدون فجوات</li><li>ممنوع التعديل أو الحذف بعد الإصدار</li><li>التصحيح بإشعار دائن مربوط بالأصل</li><li>الضريبة 15% على الوعاء بعد الخصم</li></ul></div></div></div>
+  <div class="card p-4" id="sei-form-card"><h5 class="mb-3"><i class="fas fa-plus-circle text-primary"></i> إصدار فاتورة</h5>
+  <div class="row g-3 mb-3"><div class="col-md-4"><label>نوع الفاتورة</label><select id="sei-type" class="form-select" onchange="seInvTypeChange()"><option value="standard">ضريبية (B2B) — تُفحص قبل التسليم</option><option value="simplified">مبسطة (B2C) — تُبلَّغ الهيئة فوراً</option></select></div>
+  <div class="col-md-3"><label>التاريخ والوقت</label><input type="datetime-local" id="sei-datetime" class="form-control"></div>
+  <div class="col-md-2"><label>رقم الفاتورة</label><input type="text" id="sei-serial" class="form-control" readonly></div>
+  <div class="col-md-3"><label>UUID (تلقائي)</label><input type="text" id="sei-uuid" class="form-control" readonly style="font-size:11px"></div></div>
+  <div class="row g-3 mb-2"><div class="col-md-3 search-box"><label>عميل مسجل (اختياري)</label><input type="text" id="sei-cust-search" class="form-control" placeholder="اضغط لعرض العملاء..." autocomplete="off" onfocus="entityDrop('sei-cust-search','sei-cust-code','sei-cust-res','customers',false)" oninput="entityDrop('sei-cust-search','sei-cust-code','sei-cust-res','customers',true)"><input type="hidden" id="sei-cust-code"><div id="sei-cust-res" class="search-results"></div></div>
+  <div class="col-md-3"><label id="sei-buyer-label">اسم المشتري</label><input type="text" id="sei-buyer" class="form-control" placeholder="اسم العميل كما في السجل التجاري"></div>
+  <div class="col-md-3" id="sei-buyer-vat-wrap"><label>الرقم الضريبي للمشتري</label><input type="text" id="sei-buyer-vat" class="form-control" placeholder="15 رقماً يبدأ وينتهي بـ 3" maxlength="15"></div>
+  <div class="col-md-3"><label>حالة الدفع (للقيد)</label><select id="sei-pay-status" class="form-select"><option value="credit">آجل — 1140 ذمم العملاء</option><option value="cash">نقدي — 1110 الصندوق</option></select></div></div>
+  <div class="alert alert-warning py-2 px-2 mb-3 small" id="sei-type-hint"></div>
+  <table class="table table-bordered align-middle"><thead><tr><th>البيان</th><th style="width:110px">الكمية</th><th style="width:140px">سعر الوحدة</th><th style="width:150px">الإجمالي</th><th style="width:50px"><button class="btn btn-sm btn-success" onclick="seInvAddRow()">+</button></th></tr></thead><tbody id="sei-rows"></tbody></table>
+  <div class="row g-3"><div class="col-md-4"><label>خصم (مبلغ)</label><input type="number" id="sei-discount" class="form-control" value="0" min="0" step="0.01" oninput="seInvCalc()"></div>
+  <div class="col-md-8"><table class="table table-sm mb-0"><tbody><tr><td class="text-end">الوعاء الخاضع للضريبة</td><td style="width:170px" class="fw-bold" id="sei-base">0.00</td></tr><tr><td class="text-end">ضريبة القيمة المضافة 15%</td><td class="fw-bold" id="sei-vat">0.00</td></tr><tr class="table-light"><td class="text-end fw-bold">الإجمالي شامل الضريبة</td><td class="fw-bold fs-5" id="sei-total">0.00</td></tr></tbody></table></div></div>
+  <button class="btn btn-primary btn-lg mt-2" onclick="seInvIssue()"><i class="fas fa-paper-plane"></i> إصدار الفاتورة</button> <span class="text-muted small ms-2">بعد الإصدار تُقفل الفاتورة نهائياً.</span></div>
+  <div class="card p-4 mt-4 d-none" id="sei-preview-card"></div>
+  <h5 class="mt-4">الفواتير الصادرة</h5>
+  <table class="table table-striped bg-white align-middle"><thead><tr><th>رقم</th><th>النوع</th><th>التاريخ</th><th>المشتري</th><th class="text-end">الوعاء</th><th class="text-end">الضريبة</th><th class="text-end">الإجمالي</th><th class="text-end">المتبقي</th><th>الحالة</th><th style="width:220px">إجراءات</th></tr></thead><tbody id="sei-table"></tbody></table>
+  <div class="card p-4 mt-3 d-none" id="sei-cn-card"></div>
+  <h5 class="mt-4">الإشعارات الدائنة</h5>
+  <table class="table table-striped bg-white"><thead><tr><th>رقم الإشعار</th><th>التاريخ</th><th>عن فاتورة</th><th>السبب</th><th class="text-end">الوعاء</th><th class="text-end">الضريبة</th><th class="text-end">الإجمالي</th><th>الحالة</th></tr></thead><tbody id="sei-cn-table"></tbody></table></div>
+  <div id="saudi-vat" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3"><h2>إقرار ضريبة القيمة المضافة</h2>
+  <span class="badge bg-primary p-2"><i class="fas fa-percent"></i> ملخص تعليمي — 15%</span></div>
+  <div class="card p-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3"><label>من تاريخ</label><input type="date" id="vat-from" class="form-control"></div>
+  <div class="col-md-3"><label>إلى تاريخ</label><input type="date" id="vat-to" class="form-control"></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100" onclick="seVatReport()"><i class="fas fa-calculator"></i> عرض الإقرار</button></div>
+  <div class="col-md-3"><button class="btn btn-outline-danger w-100" onclick="seVatPrint()"><i class="fas fa-print"></i> طباعة</button></div></div>
+  <div class="small text-muted mt-2">الفترة: <b id="vat-period">—</b></div></div>
+  <div class="row g-3 mb-3"><div class="col-md-4"><div class="kpi kpi-green"><div class="kpi-ic"><i class="fas fa-arrow-up"></i></div><div class="kpi-body"><div class="kpi-label">ضريبة المخرجات (بيع)</div><div class="kpi-val" id="vat-out-vat">0.00</div></div></div></div>
+  <div class="col-md-4"><div class="kpi kpi-teal"><div class="kpi-ic"><i class="fas fa-arrow-down"></i></div><div class="kpi-body"><div class="kpi-label">ضريبة المدخلات (شراء)</div><div class="kpi-val" id="vat-in-vat">0.00</div></div></div></div>
+  <div class="col-md-4"><div class="kpi kpi-red" id="vat-net-card"><div class="kpi-ic"><i class="fas fa-balance-scale"></i></div><div class="kpi-body"><div class="kpi-label" id="vat-net-label">صافي الضريبة المستحقة</div><div class="kpi-val" id="vat-net">0.00</div></div></div></div></div>
+  <div class="card p-3 mb-3"><h5 class="mb-2"><i class="fas fa-file-invoice-dollar text-success"></i> تفصيل ضريبة المخرجات</h5>
+  <table class="table table-sm table-bordered bg-white mb-0"><thead><tr><th>رقم</th><th>النوع</th><th>التاريخ</th><th>العميل</th><th class="text-end">الوعاء</th><th class="text-end">الضريبة</th></tr></thead><tbody id="vat-out"></tbody>
+  <tfoot><tr class="table-light fw-bold"><td colspan="4" class="text-end">الإجمالي — الوعاء: <span id="vat-out-base">0.00</span></td><td colspan="2" class="text-end">الضريبة: <span id="vat-out-total">0.00</span></td></tr></tfoot></table></div>
+  <div class="card p-3 mb-3"><h5 class="mb-2"><i class="fas fa-shopping-bag text-primary"></i> تفصيل ضريبة المدخلات (فواتير الشراء)</h5>
+  <table class="table table-sm table-bordered bg-white mb-0"><thead><tr><th>رقم</th><th>التاريخ</th><th>الدفع</th><th class="text-end">الوعاء</th><th class="text-end">الضريبة</th></tr></thead><tbody id="vat-in"></tbody>
+  <tfoot><tr class="table-light fw-bold"><td colspan="3" class="text-end">الإجمالي — الوعاء: <span id="vat-in-base">0.00</span></td><td colspan="2" class="text-end">الضريبة: <span id="vat-in-total">0.00</span></td></tr></tfoot></table></div>
+  <div class="alert alert-secondary small mb-0"><i class="fas fa-info-circle"></i> ده ملخص تعليمي مبني على مستندات البرنامج: المخرجات من الفواتير الإلكترونية الصادرة ناقص الإشعارات الدائنة، والمدخلات من نسبة الضريبة على بنود فواتير الشراء ناقص مرتجعات الشراء. الفواتير العادية من شاشة "إنشاء فاتورة" مش بتفصل الضريبة، فالمخرجات هنا من شاشة الفاتورة الإلكترونية بس. الإقرار الرسمي بيتقدم على بوابة الهيئة.</div></div>
+  <div id="saudi-zakat" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3"><h2>إقرار الزكاة</h2>
+  <span class="badge bg-primary p-2"><i class="fas fa-calculator"></i> ملخص تعليمي — 2.5%</span></div>
+  <div class="card p-3 mb-3"><div class="row g-3 align-items-end">
+  <div class="col-md-2"><label>من تاريخ</label><input type="date" id="zk-from" class="form-control"></div>
+  <div class="col-md-2"><label>إلى تاريخ</label><input type="date" id="zk-to" class="form-control"></div>
+  <div class="col-md-3"><label>السنة المالية</label><select id="zk-year" class="form-select" onchange="seZakatCalc()"><option value="hijri">هجرية — 2.5%</option><option value="miladi">ميلادية — 2.5777%</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" onclick="seZakatFill()"><i class="fas fa-database"></i> من بيانات البرنامج</button></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100" onclick="seZakatCalc()"><i class="fas fa-calculator"></i> احسب الزكاة</button></div>
+  <div class="col-md-1"><button class="btn btn-outline-danger w-100" onclick="seZakatPrint()"><i class="fas fa-print"></i></button></div></div>
+  <div class="small text-muted mt-2">الفترة: <b id="zk-period">—</b> — النسبة المطبقة: <b id="zk-rate-label">2.5000%</b></div></div>
+
+  <div class="row g-3">
+    <div class="col-md-6"><div class="card p-3 h-100"><h5 class="mb-2"><i class="fas fa-wallet text-primary"></i> أولاً: رأس المال العامل</h5>
+      <div class="row g-2"><div class="col-6"><label class="small">الأصول المتداولة</label><input type="number" step="0.01" id="zk-ca" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">الالتزامات المتداولة</label><input type="number" step="0.01" id="zk-cl" class="form-control" value="0" oninput="seZakatCalc()"></div></div>
+      <div class="small text-muted mt-2">لو الالتزامات المتداولة أكبر من الأصول المتداولة، الفرق بيتضاف للوعاء.</div></div></div>
+
+    <div class="col-md-6"><div class="card p-3 h-100"><h5 class="mb-2"><i class="fas fa-chart-line text-success"></i> ثانيًا: صافي الربح المعدل</h5>
+      <label class="small">صافي الربح بعد التعديلات المحاسبية</label><input type="number" step="0.01" id="zk-profit" class="form-control" value="0" oninput="seZakatCalc()">
+      <div class="small text-muted mt-2">ده الحد الأدنى للوعاء: لو الوعاء طلع أقل منه، بيتحسب هو.</div></div></div>
+
+    <div class="col-md-6"><div class="card p-3 h-100"><h5 class="mb-2"><i class="fas fa-plus-circle text-success"></i> ثالثًا: الإضافات</h5>
+      <div class="row g-2"><div class="col-6"><label class="small">قروض طويلة الأجل</label><input type="number" step="0.01" id="zk-add1" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">مخصصات</label><input type="number" step="0.01" id="zk-add2" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">إضافات أخرى</label><input type="number" step="0.01" id="zk-add3" class="form-control" value="0" oninput="seZakatCalc()"></div></div></div></div>
+
+    <div class="col-md-6"><div class="card p-3 h-100"><h5 class="mb-2"><i class="fas fa-minus-circle text-danger"></i> رابعًا: عناصر الحسم</h5>
+      <div class="row g-2"><div class="col-6"><label class="small">صافي الأصول الثابتة</label><input type="number" step="0.01" id="zk-ded1" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">أصول غير ملموسة</label><input type="number" step="0.01" id="zk-ded2" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">استثمارات طويلة الأجل</label><input type="number" step="0.01" id="zk-ded3" class="form-control" value="0" oninput="seZakatCalc()"></div>
+      <div class="col-6"><label class="small">حسم آخر</label><input type="number" step="0.01" id="zk-ded4" class="form-control" value="0" oninput="seZakatCalc()"></div></div></div></div>
+  </div>
+
+  <div class="row g-3 mt-1"><div class="col-md-4"><div class="kpi kpi-teal"><div class="kpi-ic"><i class="fas fa-cubes"></i></div><div class="kpi-body"><div class="kpi-label">الوعاء الزكوي المعتمد</div><div class="kpi-val" id="zk-base">0.00</div></div></div></div>
+  <div class="col-md-4"><div class="kpi kpi-green"><div class="kpi-ic"><i class="fas fa-percent"></i></div><div class="kpi-body"><div class="kpi-label">نسبة الزكاة</div><div class="kpi-val" id="zk-rate">2.5000%</div></div></div></div>
+  <div class="col-md-4"><div class="kpi kpi-red"><div class="kpi-ic"><i class="fas fa-hand-holding-usd"></i></div><div class="kpi-body"><div class="kpi-label">الزكاة المستحقة</div><div class="kpi-val" id="zk-due">0.00</div></div></div></div></div>
+
+  <div class="card p-3 mt-3"><h5 class="mb-2"><i class="fas fa-list-ol text-primary"></i> خطوات الحساب</h5>
+  <table class="table table-sm table-bordered bg-white mb-0"><tbody id="zk-steps"></tbody></table></div>
+  <div class="alert alert-secondary small mb-0 mt-3"><i class="fas fa-info-circle"></i> شاشة تعليمية على بيانات محلية: بتحسب الوعاء الزكوي وتطبع ورقة عمل، ومش بتقدّم إقرار ولا بترسل أي حاجة لهيئة الزكاة والضريبة والجمارك — الإقرار الرسمي بيتقدم على بوابة الهيئة. النسب والعناصر مبنية على لائحة جباية الزكاة ودليل مفاهيم الوعاء الزكوي (1445هـ): النسبة 2.5% للسنة الهجرية، و2.5777% للسنة الميلادية (2.5% × 365 ÷ 354).</div></div>
   <div id="sales-returns" class="section-view"><h2>مردودات المبيعات</h2>
   <div class="card p-3 mt-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3"><label>التاريخ</label><input type="date" id="ret-date" class="form-control"></div><div class="col-md-3"><label>رقم المرتجع (تلقائي)</label><input type="text" id="ret-serial" class="form-control" readonly></div><div class="col-md-5 search-box"><label>رقم الفاتورة</label><input type="text" id="ret-inv-search" class="form-control" placeholder="🔍 ابحث برقم الفاتورة..." autocomplete="off" onfocus="retSearchShow()" oninput="retSearchShow()"><div id="ret-inv-res" class="search-results"></div></div></div></div>
   <div id="ret-details" class="card p-4 d-none"><h5>أسطر الفاتورة: <span id="ret-inv-no" class="text-primary"></span> — العميل: <span id="ret-cust-name" class="text-primary"></span></h5>
@@ -389,12 +473,14 @@ function resetCustomerForm(){document.getElementById('cust-edit-code').value='';
 function editCustomer(code){if(!hasPerm('canEdit')){alert(NO_PERM);return}const c=DB.get('customers').find(x=>x.code===code);if(!c)return;document.getElementById('cust-edit-code').value=code;document.getElementById('cust-code').value=code;document.getElementById('cust-name').value=c.name;document.getElementById('cust-phone').value=c.phone||'';document.getElementById('cust-address').value=c.address||'';document.getElementById('cust-tax').value=c.tax||'';document.getElementById('cust-opening').value=c.opening||0;document.getElementById('cust-save-btn').innerHTML='حفظ التعديلات';document.getElementById('cust-cancel-btn').classList.remove('d-none');window.scrollTo({top:0,behavior:'smooth'})}
 function custHasRefs(code){if(DB.get('invoices').some(i=>i.custCode===code))return true;if(DB.get('returns').some(r=>r.custCode===code))return true;if(DB.get('cash_transactions').some(t=>t.custCode===code))return true;if(DB.get('notes_transactions').some(n=>n.custCode===code))return true;if(DB.get('journal_entries').some(j=>(j.rows||[]).some(r=>r.custCode===code)))return true;return false}
 function deleteCustomer(code){if(!hasPerm('canDelete')){alert(NO_PERM);return}if(custHasRefs(code)){alert('⚠ لا يمكن حذف العميل — توجد عمليات مسجلة');return}if(!confirm('حذف العميل '+getCustName(code)+'؟'))return;DB.set('customers',DB.get('customers').filter(c=>c.code!==code));refreshAll();alert('🗑 تم الحذف')}
-function getCustMovements(code){const mv=[];const cu=DB.get('customers').find(c=>c.code===code);const o=parseFloat(cu&&cu.opening)||0;if(o!==0)mv.push({date:'1900-01-01',ref:'رصيد افتتاحي',desc:'رصيد افتتاحي',debit:o>0?o:0,credit:o<0?-o:0,notes:0});DB.get('invoices').filter(i=>i.custCode===code).forEach(i=>mv.push({date:i.date,ref:'فاتورة '+i.serial,desc:i.payStatus==='cash'?'مبيعات نقدية':'مبيعات آجلة',debit:i.grandTotal,credit:0,notes:0}));DB.get('returns').filter(r=>r.custCode===code).forEach(r=>mv.push({date:r.date,ref:'مرتجع '+r.serial,desc:'مرتجع مبيعات عن فاتورة '+r.invSerial,debit:0,credit:r.total,notes:0}));DB.get('cash_transactions').filter(t=>t.custCode===code).forEach(t=>{const a=t.amount||0;if(t.type==='receipt')mv.push({date:t.date,ref:'سند قبض '+t.serial,desc:t.desc||'دفعة نقدية',debit:0,credit:a,notes:0});else mv.push({date:t.date,ref:'سند صرف '+t.serial,desc:t.desc||'مردود نقدية',debit:a,credit:0,notes:0})});DB.get('notes_transactions').filter(n=>n.custCode===code&&(n.type==='receipt'||n.type==='payment')).forEach(n=>{const a=n.amount||0;if(n.type==='receipt')mv.push({date:n.date,ref:'شيك '+n.serial,desc:'شيك وارد رقم '+(n.checkNo||''),debit:0,credit:a,notes:a});else mv.push({date:n.date,ref:'شيك '+n.serial,desc:'شيك صادر رقم '+(n.checkNo||''),debit:a,credit:0,notes:0})});DB.get('journal_entries').forEach(je=>{(je.rows||[]).forEach(r=>{if(r.custCode===code)mv.push({date:je.date,ref:'قيد '+je.serial,desc:(je.desc||'قيد')+' — '+accName(r.account),debit:r.debit||0,credit:r.credit||0,notes:0})})});return mv.sort((a,b)=>new Date(a.date)-new Date(b.date))}
+function isCashInv(serial){const i=DB.get('invoices').find(x=>String(x.serial)===String(serial));return !!(i&&i.payStatus==='cash')}
+  function isCashPin(serial){const p=DB.get('pinvoices').find(x=>String(x.serial)===String(serial));return !!(p&&p.payStatus==='cash')}
+  function getCustMovements(code){const mv=[];const cu=DB.get('customers').find(c=>c.code===code);const o=parseFloat(cu&&cu.opening)||0;if(o!==0)mv.push({date:'1900-01-01',ref:'رصيد افتتاحي',desc:'رصيد افتتاحي',debit:o>0?o:0,credit:o<0?-o:0,notes:0});DB.get('invoices').filter(i=>i.custCode===code&&i.payStatus!=='cash').forEach(i=>mv.push({date:i.date,ref:'فاتورة '+i.serial,desc:'مبيعات آجلة',debit:i.grandTotal,credit:0,notes:0}));DB.get('returns').filter(r=>r.custCode===code&&!isCashInv(r.invSerial)).forEach(r=>mv.push({date:r.date,ref:'مرتجع '+r.serial,desc:'مرتجع مبيعات عن فاتورة '+r.invSerial,debit:0,credit:r.total,notes:0}));DB.get('cash_transactions').filter(t=>t.custCode===code).forEach(t=>{const a=t.amount||0;if(t.type==='receipt')mv.push({date:t.date,ref:'سند قبض '+t.serial,desc:t.desc||'دفعة نقدية',debit:0,credit:a,notes:0});else mv.push({date:t.date,ref:'سند صرف '+t.serial,desc:t.desc||'مردود نقدية',debit:a,credit:0,notes:0})});DB.get('notes_transactions').filter(n=>n.custCode===code&&(n.type==='receipt'||n.type==='payment')).forEach(n=>{const a=n.amount||0;if(n.type==='receipt')mv.push({date:n.date,ref:'شيك '+n.serial,desc:'شيك وارد رقم '+(n.checkNo||''),debit:0,credit:a,notes:a});else mv.push({date:n.date,ref:'شيك '+n.serial,desc:'شيك صادر رقم '+(n.checkNo||''),debit:a,credit:0,notes:0})});DB.get('journal_entries').forEach(je=>{(je.rows||[]).forEach(r=>{if(r.custCode===code)mv.push({date:je.date,ref:'قيد '+je.serial,desc:(je.desc||'قيد')+' — '+accName(r.account),debit:r.debit||0,credit:r.credit||0,notes:0})})});return mv.sort((a,b)=>new Date(a.date)-new Date(b.date))}
 function getCustBalance(c){return getCustMovements(c).reduce((s,m)=>s+(m.debit||0)-(m.credit||0),0)}
 function renderCustomers(){const cs=DB.get('customers');const ce=hasPerm('canEdit'),cd=hasPerm('canDelete');const tb=document.getElementById('customers-table');tb.innerHTML='';cs.forEach(c=>{const b=getCustBalance(c.code);const btns=(ce?'<button class="btn btn-sm btn-warning" onclick="editCustomer(\''+c.code+'\')"><i class="fas fa-edit"></i></button> ':'')+(cd?'<button class="btn btn-sm btn-danger" onclick="deleteCustomer(\''+c.code+'\')"><i class="fas fa-trash"></i></button>':'');tb.innerHTML+='<tr><td>'+c.code+'</td><td>'+c.name+'</td><td>'+(c.phone||'-')+'</td><td>'+(c.address||'-')+'</td><td>'+(c.tax||'-')+'</td><td class="fw-bold '+(b>0?'text-danger':'text-success')+'">'+b.toFixed(2)+'</td><td>'+btns+'</td></tr>'});document.getElementById('dash-cust').innerText=cs.length}
 function generateCustStatement(){const code=document.getElementById('stmt-cust-code').value;if(!code){alert('اختر العميل');return}const cu=DB.get('customers').find(c=>c.code===code);const mv=getCustMovements(code);document.getElementById('stmt-title').innerText='كشف حساب العميل: '+cu.name+' ('+cu.code+')';const tb=document.getElementById('stmt-table-body');tb.innerHTML='';let b=0;if(!mv.length)tb.innerHTML='<tr><td colspan="10" class="text-center text-muted">لا توجد حركات</td></tr>';mv.forEach(m=>{b+=(m.debit||0)-(m.credit||0);tb.innerHTML+='<tr><td>'+cu.code+'</td><td>'+cu.name+'</td><td>'+(m.date.startsWith('1900')?'افتتاحي':m.date)+'</td><td>'+m.ref+'</td><td>'+m.desc+'</td><td>'+(m.debit?m.debit.toFixed(2):'-')+'</td><td>'+(m.credit?m.credit.toFixed(2):'-')+'</td><td>'+(m.notes?m.notes.toFixed(2):'-')+'</td>'+balTds(b)+'</tr>'});trDom()}
 function saveSupplier(e){e.preventDefault();if(!hasPerm('canCreate')){alert(NO_PERM);return}const n=document.getElementById('sup-name').value.trim();if(!n){alert('أدخل اسم المورد');return}const su=DB.get('suppliers');const nc='S'+DB.nextSerial('SUP');su.push({code:nc,name:n,phone:document.getElementById('sup-phone').value});DB.set('suppliers',su);document.getElementById('sup-name').value='';document.getElementById('sup-phone').value='';refreshAll();alert('✅ تم إضافة المورد '+nc+' - '+n)}
-function getSupMovements(code){const mv=[];DB.get('pinvoices').filter(p=>p.supCode===code).forEach(p=>mv.push({date:p.date,ref:'فاتورة شراء '+p.serial,desc:p.payStatus==='cash'?'مشتريات نقدية':'مشتريات آجلة',debit:0,credit:p.grandTotal,notes:0}));DB.get('preturns').filter(r=>r.supCode===code).forEach(r=>mv.push({date:r.date,ref:'مرتجع مشتريات '+r.serial,desc:'مرتجع عن فاتورة '+r.pinSerial,debit:r.total,credit:0,notes:0}));DB.get('cash_transactions').filter(t=>t.supCode===code).forEach(t=>{const a=t.amount||0;mv.push({date:t.date,ref:(t.type==='receipt'?'سند قبض ':'سند صرف ')+t.serial,desc:t.desc||(t.type==='receipt'?'استلام من المورد':'دفعة للمورد'),debit:a,credit:0,notes:0})});DB.get('notes_transactions').filter(n=>n.supCode===code&&(n.type==='receipt'||n.type==='payment')).forEach(n=>{const a=n.amount||0;mv.push({date:n.date,ref:'شيك '+n.serial,desc:(n.type==='payment'?'شيك صادر للمورد رقم ':'شيك مستلم من المورد رقم ')+(n.checkNo||''),debit:a,credit:0,notes:n.type==='payment'?a:0})});DB.get('journal_entries').forEach(je=>{(je.rows||[]).forEach(r=>{if(r.supCode===code)mv.push({date:je.date,ref:'قيد '+je.serial,desc:(je.desc||'قيد')+' — '+accName(r.account),debit:r.debit||0,credit:r.credit||0,notes:0})})});return mv.sort((a,b)=>new Date(a.date)-new Date(b.date))}
+function getSupMovements(code){const mv=[];DB.get('pinvoices').filter(p=>p.supCode===code&&p.payStatus!=='cash').forEach(p=>mv.push({date:p.date,ref:'فاتورة شراء '+p.serial,desc:'مشتريات آجلة',debit:0,credit:p.grandTotal,notes:0}));DB.get('preturns').filter(r=>r.supCode===code&&!isCashPin(r.pinSerial)).forEach(r=>mv.push({date:r.date,ref:'مرتجع مشتريات '+r.serial,desc:'مرتجع عن فاتورة '+r.pinSerial,debit:r.total,credit:0,notes:0}));DB.get('cash_transactions').filter(t=>t.supCode===code).forEach(t=>{const a=t.amount||0;mv.push({date:t.date,ref:(t.type==='receipt'?'سند قبض ':'سند صرف ')+t.serial,desc:t.desc||(t.type==='receipt'?'استلام من المورد':'دفعة للمورد'),debit:a,credit:0,notes:0})});DB.get('notes_transactions').filter(n=>n.supCode===code&&(n.type==='receipt'||n.type==='payment')).forEach(n=>{const a=n.amount||0;mv.push({date:n.date,ref:'شيك '+n.serial,desc:(n.type==='payment'?'شيك صادر للمورد رقم ':'شيك مستلم من المورد رقم ')+(n.checkNo||''),debit:a,credit:0,notes:n.type==='payment'?a:0})});DB.get('journal_entries').forEach(je=>{(je.rows||[]).forEach(r=>{if(r.supCode===code)mv.push({date:je.date,ref:'قيد '+je.serial,desc:(je.desc||'قيد')+' — '+accName(r.account),debit:r.debit||0,credit:r.credit||0,notes:0})})});return mv.sort((a,b)=>new Date(a.date)-new Date(b.date))}
 function getSupBalance(c){return getSupMovements(c).reduce((s,m)=>s+(m.credit||0)-(m.debit||0),0)}
 function renderSuppliers(){const su=DB.get('suppliers');const ce=hasPerm('canEdit'),cd=hasPerm('canDelete');const tb=document.getElementById('suppliers-table');tb.innerHTML='';su.forEach(s=>{const b=getSupBalance(s.code);const btns=(ce?'<button class="btn btn-sm btn-warning" onclick="alert(\'تعديل الموردين\')"><i class="fas fa-edit"></i></button> ':'')+(cd?'<button class="btn btn-sm btn-danger" onclick="deleteSupplier(\''+s.code+'\')"><i class="fas fa-trash"></i></button>':'');tb.innerHTML+='<tr><td>'+s.code+'</td><td>'+s.name+'</td><td>'+(s.phone||'-')+'</td><td class="fw-bold '+(b>0?'text-danger':'text-success')+'">'+b.toFixed(2)+'</td><td>'+btns+'</td></tr>'});document.getElementById('dash-sups').innerText=su.length}
 function deleteSupplier(code){if(!hasPerm('canDelete')){alert(NO_PERM);return}if(DB.get('pinvoices').some(p=>p.supCode===code)||DB.get('preturns').some(r=>r.supCode===code)||DB.get('cash_transactions').some(t=>t.supCode===code)||DB.get('notes_transactions').some(n=>n.supCode===code)){alert('⚠ لا يمكن حذف المورد — توجد عمليات مسجلة');return}if(!confirm('حذف المورد '+getSupName(code)+'؟'))return;DB.set('suppliers',DB.get('suppliers').filter(s=>s.code!==code));refreshAll();alert('🗑 تم الحذف')}
@@ -503,6 +589,3008 @@ document.getElementById('item-report-title').innerText='تقرير حركة ال
 if(typeof trDom==='function')trDom()}
 function exportItemReportPDF(){if(!document.getElementById('item-report-body').innerHTML.trim()){alert('اعرض التقرير أولاً');return}if(typeof exportPDF==='function')exportPDF(document.getElementById('item-report-title').innerText||'تقرير صنف',document.querySelector('#item-report table').outerHTML)}
 window.onload=function(){initUsers();applySession();var steps=[['init',function(){initSystem()}],['dates',function(){document.getElementById('je-date').valueAsDate=new Date();document.getElementById('inv-date').valueAsDate=new Date();document.getElementById('pin-date').valueAsDate=new Date();document.getElementById('ret-date').valueAsDate=new Date();document.getElementById('pret-date').valueAsDate=new Date();document.getElementById('payroll-date').valueAsDate=new Date()}],['jr',function(){addJournalRow();addJournalRow()}],['ir',function(){addInvRow()}],['pr',function(){addPinRow()}],['ps',function(){buildPayrollSheet()}],['st',function(){loadSettingsToForm()}],['tr',function(){trDom()}]];steps.forEach(function(s){try{s[1]()}catch(err){console.error('خطأ في خطوة ['+s[0]+']:',err)}})};
+</script>
+<script>
+/* qrcode-generator (c) Kazuhiko Arase — MIT — inlined so the app works offline */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+/* ================= الفاتورة الإلكترونية (ZATCA) — وحدة تعليمية =================
+   تُصدر فواتير ضريبية (B2B) ومبسطة (B2C) بضريبة 15%، مع رمز QR بخمسة حقول
+   (TLV + Base64 كما في متطلبات الهيئة)، وإشعار دائن مربوط بالفاتورة الأصلية.
+   بعد الإصدار: لا تعديل ولا حذف — التصحيح بإشعار دائن فقط.
+   البيانات محفوظة محلياً في المتصفح (localStorage) تحت المفتاحين:
+   saudi_einv_invoices / saudi_einv_credits
+   ========================================================================== */
+
+var SEI = {
+  KEY: 'saudi_einv_invoices',
+  CKEY: 'saudi_einv_credits',
+  VAT_RATE: 0.15,
+  read: function (k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
+  write: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  invoices: function () { return this.read(this.KEY); },
+  credits: function () { return this.read(this.CKEY); },
+  counter: function (p) { var c = parseInt(localStorage.getItem(p + '_ser'), 10); if (isNaN(c)) { c = 1000; } return c; },
+  bump: function (p) { var c = this.counter(p); localStorage.setItem(p + '_ser', String(c + 1)); return c; },
+  money: function (n) { n = parseFloat(n) || 0; return n.toFixed(2); },
+  seller: function () {
+    var s = {};
+    try { s = (typeof getSettings === 'function' ? getSettings() : {}) || {}; } catch (e) { s = {}; }
+    return {
+      name: (s.company || '').trim() || 'شركة أفق للتجارة',
+      vat: (s.taxNo || '').trim() || '300000000000003'
+    };
+  },
+  nowLocalInput: function () {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  },
+  stamp: function (localValue) {
+    var d = localValue ? new Date(localValue) : new Date();
+    if (isNaN(d.getTime())) { d = new Date(); }
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  },
+  uuid: function () {
+    var h = '0123456789abcdef', s = '';
+    for (var i = 0; i < 32; i++) { s += h[Math.floor(Math.random() * 16)]; }
+    return s.slice(0, 8) + '-' + s.slice(8, 12) + '-' + s.slice(12, 16) + '-' + s.slice(16, 20) + '-' + s.slice(20);
+  },
+  /* TLV: [رقم الحقل][طول القيمة بالبايت][القيمة] ثم Base64 */
+  tlvBytes: function (tag, value) {
+    var bytes = new TextEncoder().encode(String(value)), out = [tag, bytes.length];
+    for (var i = 0; i < bytes.length; i++) { out.push(bytes[i]); }
+    return out;
+  },
+  qrPayload: function (inv) {
+    var b = [];
+    b = b.concat(this.tlvBytes(1, inv.sellerName));
+    b = b.concat(this.tlvBytes(2, inv.sellerVat));
+    b = b.concat(this.tlvBytes(3, inv.issuedAt));
+    b = b.concat(this.tlvBytes(4, this.money(inv.total)));
+    b = b.concat(this.tlvBytes(5, this.money(inv.vat)));
+    var bin = '';
+    for (var i = 0; i < b.length; i++) { bin += String.fromCharCode(b[i]); }
+    return btoa(bin);
+  },
+  qrSvg: function (payload, cell) {
+    if (typeof qrcode !== 'function') { return '<div class="text-danger small">تعذر توليد رمز QR</div>'; }
+    var qr = qrcode(0, 'M');
+    qr.addData(payload);
+    qr.make();
+    return qr.createSvgTag({ cellSize: cell || 4, margin: 4, scalable: true });
+  },
+  typeLabel: function (t) { return t === 'standard' ? 'ضريبية (B2B)' : 'مبسطة (B2C)'; },
+  statusOf: function (inv) { return inv.type === 'standard' ? 'مقبولة — فحص الهيئة' : 'تم الإبلاغ للهيئة'; },
+  credited: function (serial) {
+    return this.credits().filter(function (c) { return c.origSerial === serial; })
+      .reduce(function (s, c) { return s + (parseFloat(c.amount) || 0); }, 0);
+  },
+  remaining: function (inv) { return Math.max(0, (parseFloat(inv.total) || 0) - this.credited(inv.serial)); },
+  ensureVatAccount: function () {
+    try {
+      var accs = DB.get('accounts');
+      if (!accs.find(function (a) { return a.code === '2130'; })) {
+        accs.push({ code: '2130', name: 'ضريبة القيمة المضافة المستحقة', parent: '2100' });
+        DB.set('accounts', accs);
+      }
+    } catch (e) { console.error(e); }
+  },
+  post: function (inv) {
+    this.ensureVatAccount();
+    var acc = inv.payStatus === 'cash' ? '1110' : '1140';
+    var dr = { account: acc, debit: inv.total, credit: 0 };
+    if (inv.custCode) { dr.custCode = inv.custCode; }
+    var rows = [dr,
+      { account: '4100', debit: 0, credit: inv.base },
+      { account: '2130', debit: 0, credit: inv.vat }];
+    var es = DB.get('journal_entries');
+    var je = { serial: DB.nextSerial('JE'), date: String(inv.issuedAt).slice(0, 10),
+      desc: 'فاتورة إلكترونية ' + inv.serial + ' — ' + inv.buyerName, rows: rows, total: inv.total, auto: true, einvSerial: inv.serial };
+    es.push(je);
+    DB.set('journal_entries', es);
+    return je;
+  },
+  postCredit: function (cn, inv) {
+    this.ensureVatAccount();
+    var acc = (inv && inv.payStatus === 'cash') ? '1110' : '1140';
+    var cr = { account: acc, debit: 0, credit: cn.amount };
+    if (inv && inv.custCode) { cr.custCode = inv.custCode; }
+    var rows = [{ account: '4100', debit: cn.base, credit: 0 },
+      { account: '2130', debit: cn.vat, credit: 0 }, cr];
+    var es = DB.get('journal_entries');
+    var je = { serial: DB.nextSerial('JE'), date: String(cn.issuedAt).slice(0, 10),
+      desc: 'إشعار دائن ' + cn.serial + ' عن فاتورة ' + cn.origSerial, rows: rows, total: cn.amount, auto: true };
+    es.push(je);
+    DB.set('journal_entries', es);
+    return je;
+  }
+};
+
+/* ---------- شاشة الإصدار ---------- */
+function seInvInit() {
+  var dt = document.getElementById('sei-datetime');
+  if (dt && !dt.value) { dt.value = SEI.nowLocalInput(); }
+  var rows = document.getElementById('sei-rows');
+  if (rows && !rows.children.length) { seInvAddRow(); seInvAddRow(); }
+  try { SEI.ensureVatAccount(); } catch (e) {}
+  seInvTypeChange();
+  seInvRender();
+}
+
+function seInvTypeChange() {
+  var t = document.getElementById('sei-type').value;
+  var wrap = document.getElementById('sei-buyer-vat-wrap');
+  var hint = document.getElementById('sei-type-hint');
+  var lbl = document.getElementById('sei-buyer-label');
+  if (t === 'standard') {
+    wrap.classList.remove('d-none');
+    lbl.innerHTML = 'اسم المشتري <span class="text-danger">*</span>';
+    hint.innerHTML = 'فاتورة ضريبية: تُرسل للهيئة للفحص والموافقة قبل تسليمها للعميل، ولازم رقم ضريبي للمشتري.';
+    var ps = document.getElementById('sei-pay-status'); if (ps) { ps.value = 'credit'; }
+  } else {
+    wrap.classList.add('d-none');
+    lbl.innerHTML = 'اسم العميل <span class="text-muted small">(اختياري)</span>';
+    hint.innerHTML = 'فاتورة مبسطة: تُسلَّم فوراً وتُبلَّغ الهيئة في المدة المحددة، ومش شرط رقم ضريبي للعميل.';
+    var ps2 = document.getElementById('sei-pay-status'); if (ps2) { ps2.value = 'cash'; }
+  }
+}
+
+function seInvAddRow() {
+  var tb = document.getElementById('sei-rows');
+  var tr = document.createElement('tr');
+  tr.className = 'sei-row';
+  tr.innerHTML = '<td><input type="text" class="form-control sei-desc" placeholder="وصف السلعة أو الخدمة" oninput="seInvCalc()"></td>' +
+    '<td><input type="number" class="form-control sei-qty" value="1" min="0" step="1" oninput="seInvCalc()"></td>' +
+    '<td><input type="number" class="form-control sei-price" value="0" min="0" step="0.01" oninput="seInvCalc()"></td>' +
+    '<td class="sei-line fw-bold text-end">0.00</td>' +
+    '<td><button class="btn btn-sm btn-outline-danger" onclick="this.closest(\'tr\').remove();seInvCalc()"><i class="fas fa-times"></i></button></td>';
+  tb.appendChild(tr);
+  seInvCalc();
+}
+
+function seInvCalc() {
+  var base = 0;
+  document.querySelectorAll('#sei-rows .sei-row').forEach(function (tr) {
+    var q = parseFloat(tr.querySelector('.sei-qty').value) || 0;
+    var p = parseFloat(tr.querySelector('.sei-price').value) || 0;
+    var line = q * p;
+    tr.querySelector('.sei-line').innerText = SEI.money(line);
+    base += line;
+  });
+  var disc = parseFloat(document.getElementById('sei-discount').value) || 0;
+  if (disc < 0) { disc = 0; }
+  var taxable = Math.max(0, base - disc);
+  var vat = taxable * SEI.VAT_RATE;
+  document.getElementById('sei-base').innerText = SEI.money(taxable);
+  document.getElementById('sei-vat').innerText = SEI.money(vat);
+  document.getElementById('sei-total').innerText = SEI.money(taxable + vat);
+}
+
+function seInvCollectLines() {
+  var out = [], bad = false;
+  document.querySelectorAll('#sei-rows .sei-row').forEach(function (tr) {
+    var d = tr.querySelector('.sei-desc').value.trim();
+    var q = parseFloat(tr.querySelector('.sei-qty').value) || 0;
+    var p = parseFloat(tr.querySelector('.sei-price').value) || 0;
+    if (!d && p === 0) { return; }              /* سطر فاضي: يُتجاهل */
+    if (!d || q <= 0 || p < 0) { bad = true; return; }
+    out.push({ desc: d, qty: q, price: p, total: q * p });
+  });
+  return { lines: out, bad: bad };
+}
+
+function seInvIssue() {
+  var type = document.getElementById('sei-type').value;
+  var custCode = (document.getElementById('sei-cust-code') || {}).value || '';
+  var buyer = document.getElementById('sei-buyer').value.trim() || (custCode ? getCustName(custCode) : '');
+  var payStatus = (document.getElementById('sei-pay-status') || {}).value || 'credit';
+  var buyerVat = (document.getElementById('sei-buyer-vat').value || '').trim();
+  if (!buyerVat && custCode) { var cu = DB.get('customers').find(function (c) { return c.code === custCode; }); if (cu && cu.tax) { buyerVat = String(cu.tax).trim(); } }
+  var collected = seInvCollectLines();
+  var seller = SEI.seller();
+
+  if (collected.bad) { alert('كل سطر لازم يكون له بيان وكمية أكبر من صفر وسعر صحيح.'); return; }
+  if (!collected.lines.length) { alert('أضف بنداً واحداً على الأقل.'); return; }
+  if (type === 'standard') {
+    if (!buyer) { alert('الفاتورة الضريبية تحتاج اسم المشتري.'); return; }
+    if (!/^3\d{13}3$/.test(buyerVat)) { alert('الرقم الضريبي للمشتري لازم يكون 15 رقماً، يبدأ بـ 3 وينتهي بـ 3.'); return; }
+  }
+  if (!seller.vat) { alert('اكتب الرقم الضريبي للبائع في الإعدادات أولاً.'); return; }
+
+  var disc = Math.max(0, parseFloat(document.getElementById('sei-discount').value) || 0);
+  var base = collected.lines.reduce(function (s, l) { return s + l.total; }, 0) - disc;
+  if (base <= 0) { alert('الإجمالي لازم يكون أكبر من صفر.'); return; }
+  var vat = base * SEI.VAT_RATE;
+  var total = base + vat;
+
+  var serial = SEI.counter('SAUDI_INV');
+  var inv = {
+    serial: serial,
+    uuid: document.getElementById('sei-uuid').value || SEI.uuid(),
+    type: type,
+    issuedAt: SEI.stamp(document.getElementById('sei-datetime').value),
+    sellerName: seller.name,
+    sellerVat: seller.vat,
+    buyerName: buyer || 'عميل نقدي',
+    buyerVat: type === 'standard' ? buyerVat : '',
+    payStatus: payStatus,
+    custCode: custCode,
+    lines: collected.lines,
+    discount: disc,
+    base: base,
+    vat: vat,
+    total: total
+  };
+  inv.qr = SEI.qrPayload(inv);
+
+  if (!confirm('إصدار الفاتورة رقم ' + serial + ' بإجمالي ' + SEI.money(total) + ' ريال؟\nبعد الإصدار لا يمكن التعديل أو الحذف.')) { return; }
+
+  SEI.bump('SAUDI_INV');
+  var all = SEI.invoices();
+  all.push(inv);
+  SEI.write(SEI.KEY, all);
+
+  var je = null;
+  try { je = SEI.post(inv); } catch (e) { console.error(e); }
+  try { refreshAll(); } catch (e) {}
+  seInvResetForm();
+  seInvRender();
+  seInvView(serial);
+  alert('✅ تم إصدار الفاتورة رقم ' + serial + (type === 'standard' ? '\nالحالة: مقبولة بعد فحص الهيئة (محاكاة تعليمية)' : '\nالحالة: تم الإبلاغ للهيئة (محاكاة تعليمية)') + (je ? '\nقيد رقم ' + je.serial + ': مدين ' + (payStatus === 'cash' ? '1110' : '1140') + ' ' + SEI.money(total) + ' / دائن 4100 ' + SEI.money(base) + ' + 2130 ' + SEI.money(vat) : ''));
+}
+
+function seInvResetForm() {
+  document.getElementById('sei-buyer').value = '';
+  document.getElementById('sei-buyer-vat').value = '';
+  var cc = document.getElementById('sei-cust-code'); if (cc) { cc.value = ''; }
+  var cs = document.getElementById('sei-cust-search'); if (cs) { cs.value = ''; }
+  document.getElementById('sei-discount').value = '0';
+  document.getElementById('sei-rows').innerHTML = '';
+  document.getElementById('sei-datetime').value = SEI.nowLocalInput();
+  seInvAddRow(); seInvAddRow();
+  seInvCalc();
+}
+
+/* ---------- معاينة الفاتورة (قراءة فقط) ---------- */
+function seInvView(serial) {
+  var inv = SEI.invoices().filter(function (i) { return String(i.serial) === String(serial); })[0];
+  if (!inv) { return; }
+  var card = document.getElementById('sei-preview-card');
+  var lines = inv.lines.map(function (l) {
+    return '<tr><td>' + l.desc + '</td><td class="text-center">' + l.qty + '</td><td class="text-end">' + SEI.money(l.price) +
+      '</td><td class="text-end">' + SEI.money(l.total) + '</td></tr>';
+  }).join('');
+
+  var qrFields = [
+    ['1', 'اسم البائع', inv.sellerName],
+    ['2', 'الرقم الضريبي للبائع', inv.sellerVat],
+    ['3', 'تاريخ ووقت الإصدار', inv.issuedAt],
+    ['4', 'إجمالي الفاتورة شامل الضريبة', SEI.money(inv.total)],
+    ['5', 'إجمالي ضريبة القيمة المضافة', SEI.money(inv.vat)]
+  ].map(function (f) {
+    var cell = String(f[2]);
+    var ltr = /^[0-9]/.test(cell) || /\d{4}-\d{2}-\d{2}/.test(cell);
+    return '<tr><td class="text-center text-muted">' + f[0] + '</td><td>' + f[1] + '</td><td class="fw-bold"' +
+      (ltr ? ' dir="ltr" style="text-align:right"' : '') + '>' + cell + '</td></tr>';
+  }).join('');
+
+  var buyerLine = inv.type === 'standard'
+    ? '<div>المشتري: <b>' + inv.buyerName + '</b> — الرقم الضريبي: <b>' + inv.buyerVat + '</b></div>'
+    : '<div>العميل: <b>' + inv.buyerName + '</b> <span class="text-muted small">(فاتورة مبسطة — بدون رقم ضريبي)</span></div>';
+
+  card.innerHTML =
+    '<div class="d-flex justify-content-between align-items-center mb-3">' +
+    '  <h5 class="mb-0"><i class="fas fa-file-invoice text-primary"></i> معاينة الفاتورة <span class="badge bg-secondary">' + SEI.typeLabel(inv.type) + '</span> <span class="badge bg-success">' + SEI.statusOf(inv) + '</span></h5>' +
+    '  <div><button class="btn btn-sm btn-outline-primary" onclick="seInvPrint(' + inv.serial + ')"><i class="fas fa-print"></i> طباعة</button> ' +
+    '  <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById(\'sei-preview-card\').classList.add(\'d-none\')">إغلاق</button></div>' +
+    '</div>' +
+    '<div class="row g-4">' +
+    '  <div class="col-md-8">' +
+    '    <div class="border rounded p-3">' +
+    '      <div class="d-flex justify-content-between"><div><div class="fw-bold fs-5">' + inv.sellerName + '</div><div class="small">الرقم الضريبي: ' + inv.sellerVat + '</div></div>' +
+    '      <div class="text-start small"><div>رقم الفاتورة: <b>' + inv.serial + '</b></div><div>التاريخ: <span dir="ltr">' + inv.issuedAt.replace('T', ' ') + '</span></div></div></div>' +
+    '      <hr class="my-2">' + buyerLine +
+    '      <table class="table table-sm mt-2 mb-0"><thead><tr><th>البيان</th><th class="text-center" style="width:70px">الكمية</th><th class="text-end" style="width:110px">السعر</th><th class="text-end" style="width:120px">الإجمالي</th></tr></thead><tbody>' + lines + '</tbody></table>' +
+    '      <div class="d-flex justify-content-end mt-2"><table class="table table-sm w-auto mb-0">' +
+    (inv.discount > 0 ? '<tr><td class="text-end">الخصم</td><td class="text-end" style="width:130px">' + SEI.money(inv.discount) + '</td></tr>' : '') +
+    '        <tr><td class="text-end">الوعاء الخاضع للضريبة</td><td class="text-end">' + SEI.money(inv.base) + '</td></tr>' +
+    '        <tr><td class="text-end">ضريبة القيمة المضافة 15%</td><td class="text-end">' + SEI.money(inv.vat) + '</td></tr>' +
+    '        <tr class="table-light fw-bold"><td class="text-end">الإجمالي شامل الضريبة</td><td class="text-end">' + SEI.money(inv.total) + '</td></tr>' +
+    '      </table></div>' +
+    '      <div class="small text-muted mt-2">UUID: ' + inv.uuid + '</div>' +
+    '    </div>' +
+    '  </div>' +
+    '  <div class="col-md-4">' +
+    '    <div class="border rounded p-3 text-center">' +
+    '      <div class="fw-bold mb-2">رمز QR</div>' +
+    '      <div style="max-width:230px;margin:0 auto">' + SEI.qrSvg(inv.qr, 4) + '</div>' +
+    '      <div class="small text-muted mt-2">خمسة حقول مشفّرة (TLV + Base64)</div>' +
+    '    </div>' +
+    '    <table class="table table-sm mt-2"><tbody>' + qrFields + '</tbody></table>' +
+    '  </div>' +
+    '</div>' +
+    '<div class="row g-2 mt-3"><div class="col-md-6"><div class="alert alert-secondary py-2 mb-0 small"><i class="fas fa-lock"></i> الفاتورة صادرة ومقفولة: ممنوع تعديلها أو حذفها. أي تصحيح يتم بإشعار دائن مربوط بها.</div></div>' +
+    '<div class="col-md-6"><div class="alert alert-info py-2 mb-0 small"><i class="fas fa-book"></i> القيد: مدين ' + (inv.payStatus === 'cash' ? '1110 الصندوق' : '1140 ذمم العملاء') + ' ' + SEI.money(inv.total) +
+    ' — دائن 4100 المبيعات ' + SEI.money(inv.base) + ' + 2130 ضريبة القيمة المضافة ' + SEI.money(inv.vat) + '</div></div></div>';
+  card.classList.remove('d-none');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function seInvPrint(serial) {
+  var inv = SEI.invoices().filter(function (i) { return String(i.serial) === String(serial); })[0];
+  if (!inv) { return; }
+  var rows = inv.lines.map(function (l) {
+    return '<tr><td>' + l.desc + '</td><td style="text-align:center">' + l.qty + '</td><td style="text-align:left">' + SEI.money(l.price) +
+      '</td><td style="text-align:left">' + SEI.money(l.total) + '</td></tr>';
+  }).join('');
+  var w = window.open('', '_blank');
+  if (!w) { alert('المتصفح منع فتح نافذة الطباعة.'); return; }
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + inv.serial + '</title>' +
+    '<style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#222}table{width:100%;border-collapse:collapse;margin-top:12px}' +
+    'th,td{border:1px solid #bbb;padding:6px 8px;font-size:13px}th{background:#f1f3f6}h1{font-size:18px;margin:0}' +
+    '.hdr{display:flex;justify-content:space-between;align-items:flex-start}.muted{color:#666;font-size:12px}' +
+    '.tot{margin-top:10px;margin-right:auto;width:280px}.qr{text-align:center;width:220px}</style></head><body>' +
+    '<div class="hdr"><div><h1>' + inv.sellerName + '</h1><div class="muted">الرقم الضريبي: ' + inv.sellerVat + '</div></div>' +
+    '<div class="muted">رقم الفاتورة: <b>' + inv.serial + '</b><br>التاريخ: ' + inv.issuedAt.replace('T', ' ') +
+    '<br>النوع: ' + SEI.typeLabel(inv.type) + '</div></div><hr>' +
+    '<div>المشتري: <b>' + inv.buyerName + '</b>' + (inv.buyerVat ? ' — الرقم الضريبي: <b>' + inv.buyerVat + '</b>' : '') + '</div>' +
+    '<table><thead><tr><th>البيان</th><th style="width:70px">الكمية</th><th style="width:110px">السعر</th><th style="width:120px">الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table class="tot"><tr><td>الوعاء الخاضع للضريبة</td><td>' + SEI.money(inv.base) + '</td></tr>' +
+    '<tr><td>ضريبة القيمة المضافة 15%</td><td>' + SEI.money(inv.vat) + '</td></tr>' +
+    '<tr><td><b>الإجمالي شامل الضريبة</b></td><td><b>' + SEI.money(inv.total) + '</b></td></tr></table>' +
+    '<div class="qr">' + SEI.qrSvg(inv.qr, 4) + '<div class="muted">UUID: ' + inv.uuid + '</div></div>' +
+    '</body></html>');
+  w.document.close();
+  setTimeout(function () { try { w.print(); } catch (e) {} }, 400);
+}
+
+/* ---------- الجداول ---------- */
+function seInvRender() {
+  var s = SEI.seller();
+  var sn = document.getElementById('sei-seller-name'), sv = document.getElementById('sei-seller-vat');
+  if (sn) { sn.innerText = s.name; }
+  if (sv) { sv.innerText = s.vat || '— اكتبه في الإعدادات'; }
+  var ser = document.getElementById('sei-serial'), uu = document.getElementById('sei-uuid');
+  if (ser) { ser.value = SEI.counter('SAUDI_INV'); }
+  if (uu && !uu.value) { uu.value = SEI.uuid(); }
+
+  var tb = document.getElementById('sei-table');
+  if (tb) {
+    var list = SEI.invoices().slice().sort(function (a, b) { return b.serial - a.serial; });
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">لا توجد فواتير صادرة بعد</td></tr>';
+    } else {
+      tb.innerHTML = list.map(function (i) {
+        var rem = SEI.remaining(i);
+        var st = rem <= 0 ? '<span class="badge bg-secondary">مصححة بالكامل</span>'
+          : (i.type === 'standard' ? '<span class="badge bg-success">مقبولة</span>' : '<span class="badge bg-info text-dark">مبلَّغة</span>');
+        return '<tr><td class="fw-bold">' + i.serial + '</td>' +
+          '<td>' + SEI.typeLabel(i.type) + '</td>' +
+          '<td class="small"><span dir="ltr">' + i.issuedAt.replace('T', ' ').slice(0, 16) + '</span></td>' +
+          '<td>' + i.buyerName + '</td>' +
+          '<td class="text-end">' + SEI.money(i.base) + '</td>' +
+          '<td class="text-end">' + SEI.money(i.vat) + '</td>' +
+          '<td class="text-end fw-bold">' + SEI.money(i.total) + '</td>' +
+          '<td class="text-end">' + SEI.money(rem) + '</td>' +
+          '<td>' + st + '</td>' +
+          '<td><button class="btn btn-sm btn-outline-primary" onclick="seInvView(' + i.serial + ')"><i class="fas fa-eye"></i> عرض</button> ' +
+          '<button class="btn btn-sm btn-outline-danger" ' + (rem <= 0 ? 'disabled' : '') + ' onclick="seInvOpenCN(' + i.serial + ')"><i class="fas fa-undo"></i> إشعار دائن</button></td></tr>';
+      }).join('');
+    }
+  }
+
+  var ct = document.getElementById('sei-cn-table');
+  if (ct) {
+    var cns = SEI.credits().slice().sort(function (a, b) { return b.seq - a.seq; });
+    ct.innerHTML = cns.length ? cns.map(function (c) {
+      return '<tr><td class="fw-bold">' + c.serial + '</td><td class="small"><span dir="ltr">' + c.issuedAt.replace('T', ' ').slice(0, 16) + '</span></td>' +
+        '<td>' + c.origSerial + '</td><td>' + c.reason + '</td>' +
+        '<td class="text-end">' + SEI.money(c.base) + '</td><td class="text-end">' + SEI.money(c.vat) + '</td>' +
+        '<td class="text-end fw-bold">' + SEI.money(c.amount) + '</td><td><span class="badge bg-success">مقبول</span></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="text-center text-muted py-3">لا توجد إشعارات دائنة</td></tr>';
+  }
+}
+
+/* ---------- الإشعار الدائن ---------- */
+function seInvOpenCN(serial) {
+  var inv = SEI.invoices().filter(function (i) { return String(i.serial) === String(serial); })[0];
+  if (!inv) { return; }
+  var card = document.getElementById('sei-cn-card');
+  var rem = SEI.remaining(inv);
+  card.innerHTML =
+    '<div class="d-flex justify-content-between align-items-center mb-3">' +
+    '  <h5 class="mb-0"><i class="fas fa-undo text-danger"></i> إشعار دائن عن الفاتورة <span class="text-primary">' + inv.serial + '</span></h5>' +
+    '  <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById(\'sei-cn-card\').classList.add(\'d-none\')">إلغاء</button></div>' +
+    '<div class="row g-3 align-items-end">' +
+    '  <div class="col-md-2"><label>الفاتورة الأصلية</label><input class="form-control" value="' + inv.serial + '" readonly></div>' +
+    '  <div class="col-md-2"><label>إجمالي الفاتورة</label><input class="form-control" value="' + SEI.money(inv.total) + '" readonly></div>' +
+    '  <div class="col-md-2"><label>المتبقي للتصحيح</label><input class="form-control" value="' + SEI.money(rem) + '" readonly></div>' +
+    '  <div class="col-md-3"><label>مبلغ الإشعار (شامل الضريبة)</label><input type="number" id="sei-cn-amount" class="form-control" min="0" step="0.01" value="' + SEI.money(rem) + '"></div>' +
+    '  <div class="col-md-3"><label>السبب</label><select id="sei-cn-reason" class="form-select">' +
+    '    <option>مرتجع بضاعة</option><option>خصم مسموح به بعد الفاتورة</option><option>تصحيح بيانات</option><option>إلغاء جزء من التوريد</option></select></div>' +
+    '</div>' +
+    '<div class="alert alert-warning py-2 mt-3 mb-0 small">الإشعار الدائن بيفضل مربوط بالفاتورة الأصلية، والفاتورة نفسها مبتتعدلش. المبلغ بيتقسم: وعاء + ضريبة 15%.</div>' +
+    '<button class="btn btn-danger mt-3" onclick="seInvIssueCN(' + inv.serial + ')"><i class="fas fa-paper-plane"></i> إصدار الإشعار الدائن</button>';
+  card.classList.remove('d-none');
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function seInvIssueCN(serial) {
+  var inv = SEI.invoices().filter(function (i) { return String(i.serial) === String(serial); })[0];
+  if (!inv) { return; }
+  var rem = SEI.remaining(inv);
+  var amount = parseFloat(document.getElementById('sei-cn-amount').value) || 0;
+  var reason = document.getElementById('sei-cn-reason').value;
+  if (amount <= 0) { alert('اكتب مبلغاً أكبر من صفر.'); return; }
+  if (amount > rem + 0.001) { alert('المبلغ أكبر من المتبقي القابل للتصحيح (' + SEI.money(rem) + ').'); return; }
+  if (!confirm('إصدار إشعار دائن بمبلغ ' + SEI.money(amount) + ' عن الفاتورة ' + serial + '؟')) { return; }
+
+  var base = amount / (1 + SEI.VAT_RATE);
+  var vat = amount - base;
+  var seq = SEI.bump('SAUDI_CN');
+  var cn = {
+    seq: seq,
+    serial: 'CN-' + seq,
+    origSerial: serial,
+    issuedAt: SEI.stamp(''),
+    amount: amount,
+    base: base,
+    vat: vat,
+    reason: reason,
+    sellerName: inv.sellerName,
+    sellerVat: inv.sellerVat
+  };
+  cn.qr = SEI.qrPayload({ sellerName: cn.sellerName, sellerVat: cn.sellerVat, issuedAt: cn.issuedAt, total: cn.amount, vat: cn.vat });
+  var all = SEI.credits();
+  all.push(cn);
+  SEI.write(SEI.CKEY, all);
+  try { SEI.postCredit(cn, inv); refreshAll(); } catch (e) { console.error(e); }
+  document.getElementById('sei-cn-card').classList.add('d-none');
+  seInvRender();
+  alert('✅ تم إصدار الإشعار الدائن ' + cn.serial + ' عن الفاتورة ' + serial + '\nالوعاء: ' + SEI.money(base) + ' — الضريبة: ' + SEI.money(vat) + ' — الإجمالي: ' + SEI.money(amount));
+}
+
+/* ---------- ربط الشاشة بنظام التنقل ---------- */
+(function () {
+  function hook() {
+    if (typeof window.showSection === 'function' && !window.__seiHooked) {
+      var orig = window.showSection;
+      window.showSection = function (id, el) {
+        orig(id, el);
+        if (id === 'saudi-einv') { try { seInvInit(); } catch (e) { console.error(e); } }
+      };
+      window.__seiHooked = true;
+    }
+    try { seInvInit(); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') { setTimeout(hook, 0); }
+  else { document.addEventListener('DOMContentLoaded', hook); }
+})();
+
+</script>
+<script>
+/* ============ إقرار ضريبة القيمة المضافة — ملخص تعليمي ============
+   المخرجات: من الفواتير الإلكترونية الصادرة ناقص الإشعارات الدائنة.
+   المدخلات: من نسبة الضريبة على بنود فواتير الشراء ناقص مرتجعات الشراء.
+   ========================================================================= */
+
+function seVatInRange(dateStr, from, to) {
+  var d = String(dateStr || '').slice(0, 10);
+  if (!d) { return true; }
+  if (from && d < from) { return false; }
+  if (to && d > to) { return false; }
+  return true;
+}
+
+function seVatNum(n) { n = parseFloat(n) || 0; return n.toFixed(2); }
+
+function seVatCalc() {
+  var from = document.getElementById('vat-from').value;
+  var to = document.getElementById('vat-to').value;
+
+  var invs = SEI.invoices().filter(function (i) { return seVatInRange(i.issuedAt, from, to); });
+  var cns = SEI.credits().filter(function (c) { return seVatInRange(c.issuedAt, from, to); });
+  var pins = DB.get('pinvoices').filter(function (p) { return seVatInRange(p.date, from, to); });
+  var prets = DB.get('preturns').filter(function (r) { return seVatInRange(r.date, from, to); });
+
+  var outBase = invs.reduce(function (s, i) { return s + (parseFloat(i.base) || 0); }, 0)
+    - cns.reduce(function (s, c) { return s + (parseFloat(c.base) || 0); }, 0);
+  var outVat = invs.reduce(function (s, i) { return s + (parseFloat(i.vat) || 0); }, 0)
+    - cns.reduce(function (s, c) { return s + (parseFloat(c.vat) || 0); }, 0);
+
+  var pinVat = function (list) {
+    return list.reduce(function (s, doc) {
+      return s + (doc.rows || []).reduce(function (t, r) {
+        var net = (parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0);
+        return t + net * ((parseFloat(r.tax) || 0) / 100);
+      }, 0);
+    }, 0);
+  };
+  var inVat = pinVat(pins) - pinVat(prets);
+  var net = outVat - inVat;
+
+  var netOf = function (list) {
+    return list.reduce(function (s, doc) {
+      return s + (doc.rows || []).reduce(function (t, r) {
+        return t + (parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0);
+      }, 0);
+    }, 0);
+  };
+  var inBase = netOf(pins) - netOf(prets);
+  document.getElementById('vat-out-base').innerText = seVatNum(outBase);
+  document.getElementById('vat-out-vat').innerText = seVatNum(outVat);
+  document.getElementById('vat-out-total').innerText = seVatNum(outVat);
+  document.getElementById('vat-in-base').innerText = seVatNum(inBase);
+  document.getElementById('vat-in-vat').innerText = seVatNum(inVat);
+  document.getElementById('vat-in-total').innerText = seVatNum(inVat);
+  document.getElementById('vat-net').innerText = seVatNum(net);
+  document.getElementById('vat-net-label').innerText = net >= 0 ? 'صافي الضريبة المستحقة (دائن 2130)' : 'رصيد ضريبة لصالح الشركة';
+  document.getElementById('vat-net-card').className = 'kpi ' + (net >= 0 ? 'kpi-red' : 'kpi-green');
+
+  var outRows = invs.map(function (i) {
+    return '<tr><td>' + i.serial + '</td><td>' + (i.type === 'standard' ? 'ضريبية' : 'مبسطة') + '</td>' +
+      '<td>' + String(i.issuedAt).slice(0, 10) + '</td><td>' + i.buyerName + '</td>' +
+      '<td class="text-end">' + seVatNum(i.base) + '</td><td class="text-end">' + seVatNum(i.vat) + '</td></tr>';
+  }).concat(cns.map(function (c) {
+    return '<tr class="table-warning"><td>' + c.serial + '</td><td>إشعار دائن</td>' +
+      '<td>' + String(c.issuedAt).slice(0, 10) + '</td><td>عن فاتورة ' + c.origSerial + '</td>' +
+      '<td class="text-end">-' + seVatNum(c.base) + '</td><td class="text-end">-' + seVatNum(c.vat) + '</td></tr>';
+  })).join('');
+  document.getElementById('vat-out').innerHTML = outRows || '<tr><td colspan="6" class="text-center text-muted py-3">لا توجد فواتير بيع في الفترة</td></tr>';
+
+  var inRows = pins.map(function (p) {
+    var v = (p.rows || []).reduce(function (t, r) {
+      return t + (parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0) * ((parseFloat(r.tax) || 0) / 100);
+    }, 0);
+    var base = (p.rows || []).reduce(function (t, r) {
+      return t + (parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0);
+    }, 0);
+    return '<tr><td>' + p.serial + '</td><td>' + String(p.date).slice(0, 10) + '</td>' +
+      '<td>' + (p.payStatus === 'cash' ? 'نقدي' : 'آجل') + '</td>' +
+      '<td class="text-end">' + seVatNum(base) + '</td><td class="text-end">' + seVatNum(v) + '</td></tr>';
+  }).join('');
+  document.getElementById('vat-in').innerHTML = inRows || '<tr><td colspan="5" class="text-center text-muted py-3">لا توجد فواتير شراء في الفترة</td></tr>';
+
+  document.getElementById('vat-period').innerText = (from || 'البداية') + '  ←  ' + (to || 'النهاية');
+  window.__vatPrint = { from: from, to: to, outBase: outBase, outVat: outVat, inVat: inVat, net: net,
+    invs: invs, cns: cns, pins: pins };
+}
+
+function seVatReport() { seVatCalc(); }
+
+function seVatPrint() {
+  seVatCalc();
+  var d = window.__vatPrint || {};
+  var rows = (d.invs || []).map(function (i) {
+    return '<tr><td>' + i.serial + '</td><td>' + String(i.issuedAt).slice(0, 10) + '</td><td>' + i.buyerName +
+      '</td><td style="text-align:left">' + seVatNum(i.base) + '</td><td style="text-align:left">' + seVatNum(i.vat) + '</td></tr>';
+  }).join('');
+  var w = window.open('', '_blank');
+  if (!w) { alert('المتصفح منع فتح نافذة الطباعة.'); return; }
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إقرار ضريبة القيمة المضافة</title>' +
+    '<style>body{font-family:Tahoma,Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;margin-top:10px}' +
+    'th,td{border:1px solid #bbb;padding:6px 8px;font-size:13px}th{background:#f1f3f6}h1{font-size:18px}' +
+    '.sum{width:340px;margin-top:14px;margin-right:auto}</style></head><body>' +
+    '<h1>إقرار ضريبة القيمة المضافة — ملخص تعليمي</h1>' +
+    '<div>الفترة: ' + (d.from || 'البداية') + ' ← ' + (d.to || 'النهاية') + '</div>' +
+    '<table><thead><tr><th>فاتورة</th><th>التاريخ</th><th>العميل</th><th>الوعاء</th><th>الضريبة 15%</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table class="sum"><tr><td>ضريبة المخرجات</td><td style="text-align:left">' + seVatNum(d.outVat) + '</td></tr>' +
+    '<tr><td>ضريبة المدخلات</td><td style="text-align:left">' + seVatNum(d.inVat) + '</td></tr>' +
+    '<tr><td><b>الصافي</b></td><td style="text-align:left"><b>' + seVatNum(d.net) + '</b></td></tr></table>' +
+    '</body></html>');
+  w.document.close();
+  setTimeout(function () { try { w.print(); } catch (e) {} }, 400);
+}
+
+function seVatInit() {
+  var from = document.getElementById('vat-from'), to = document.getElementById('vat-to');
+  if (from && !from.value) {
+    var d = new Date();
+    from.value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-01';
+  }
+  if (to && !to.value) {
+    var e = new Date();
+    to.value = e.getFullYear() + '-' + ('0' + (e.getMonth() + 1)).slice(-2) + '-' + ('0' + e.getDate()).slice(-2);
+  }
+  seVatCalc();
+}
+
+(function () {
+  function hook() {
+    if (typeof window.showSection === 'function' && !window.__vatHooked) {
+      var orig = window.showSection;
+      window.showSection = function (id, el) {
+        orig(id, el);
+        if (id === 'saudi-vat') { try { seVatInit(); } catch (e) { console.error(e); } }
+      };
+      window.__vatHooked = true;
+    }
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') { setTimeout(hook, 0); }
+  else { document.addEventListener('DOMContentLoaded', hook); }
+})();
+
+</script>
+<script>
+/* ---------- إقرار الزكاة (تعليمي — بيانات محلية) ---------- */
+var ZK = {
+  rate: function () {
+    var y = (document.getElementById('zk-year') || {}).value || 'hijri';
+    return y === 'miladi' ? 0.025 * 365 / 354 : 0.025;
+  },
+  num: function (id) { var e = document.getElementById(id); var v = e ? parseFloat(e.value) : 0; return isNaN(v) ? 0 : v; },
+  money: function (n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+};
+
+function seZakatCalc() {
+  var r = ZK.rate();
+  var ca = ZK.num('zk-ca'), cl = ZK.num('zk-cl'), profit = ZK.num('zk-profit');
+  var wc = ca - cl;
+  var excess = wc < 0 ? -wc : 0;
+  if (wc < 0) { wc = 0; }
+  var adds = ZK.num('zk-add1') + ZK.num('zk-add2') + ZK.num('zk-add3') + excess;
+  var deds = ZK.num('zk-ded1') + ZK.num('zk-ded2') + ZK.num('zk-ded3') + ZK.num('zk-ded4');
+  var before = wc + adds - deds;
+  if (before < 0) { before = 0; }
+  var base = Math.max(before, profit);
+  var due = base * r;
+
+  var set = function (id, v) { var e = document.getElementById(id); if (e) { e.textContent = v; } };
+  set('zk-base', ZK.money(base));
+  set('zk-due', ZK.money(due));
+  set('zk-rate', (r * 100).toFixed(4) + '%');
+  set('zk-rate-label', (r * 100).toFixed(4) + '%');
+  var f = (document.getElementById('zk-from') || {}).value || '';
+  var t = (document.getElementById('zk-to') || {}).value || '';
+  set('zk-period', f || t ? (f + ' → ' + t) : '—');
+
+  var rows = [
+    ['الأصول المتداولة', ca],
+    ['الالتزامات المتداولة', cl],
+    ['رأس المال العامل (الأصول − الالتزامات)', wc],
+    ['الالتزامات الزائدة المضافة للوعاء', excess],
+    ['الإضافات (قروض + مخصصات + أخرى + الزائد)', adds],
+    ['عناصر الحسم (أصول ثابتة + غير ملموسة + استثمارات + أخرى)', deds],
+    ['الوعاء قبل المقارنة', before],
+    ['الحد الأدنى: صافي الربح المعدل', profit],
+    ['الوعاء الزكوي المعتمد (الأعلى)', base]
+  ];
+  var html = rows.map(function (x) {
+    return '<tr><td>' + x[0] + '</td><td class="text-end fw-bold">' + ZK.money(x[1]) + '</td></tr>';
+  }).join('');
+  html += '<tr class="table-light fw-bold"><td>الزكاة المستحقة = الوعاء × ' + (r * 100).toFixed(4) + '%</td><td class="text-end">' + ZK.money(due) + '</td></tr>';
+  var tb = document.getElementById('zk-steps');
+  if (tb) { tb.innerHTML = html; }
+}
+
+function seZakatFill() {
+  var ca = 0, cl = 0;
+  try {
+    DB.get('customers').forEach(function (c) {
+      var mv = getCustMovements(c.code) || [];
+      var bal = mv.reduce(function (s, m) { return s + (m.debit || 0) - (m.credit || 0); }, 0);
+      if (bal > 0) { ca += bal; }
+    });
+    DB.get('suppliers').forEach(function (s) {
+      var mv = (typeof getSupMovements === 'function' ? getSupMovements(s.code) : []) || [];
+      var bal = mv.reduce(function (x, m) { return x + (m.credit || 0) - (m.debit || 0); }, 0);
+      if (bal > 0) { cl += bal; }
+    });
+  } catch (e) { }
+  var a = document.getElementById('zk-ca'); if (a) { a.value = Math.round(ca * 100) / 100; }
+  var b = document.getElementById('zk-cl'); if (b) { b.value = Math.round(cl * 100) / 100; }
+  seZakatCalc();
+}
+
+function seZakatPrint() {
+  seZakatCalc();
+  var w = window.open('', '_blank');
+  if (!w) { return; }
+  var body = document.getElementById('saudi-zakat').innerHTML;
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>إقرار الزكاة — ورقة عمل</title><style>body{font-family:Tahoma,Arial;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style></head><body><h2>إقرار الزكاة — ورقة عمل تعليمية</h2>' + body + '<p style="font-size:12px;color:#666">ورقة عمل تعليمية — لا تُقدَّم للهيئة.</p></body></html>');
+  w.document.close();
+  w.print();
+}
+
 </script>
 </body>
 </html>
