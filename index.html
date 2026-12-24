@@ -70,6 +70,11 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   <a class="nav-link" onclick="showSection('collection-notes',this)">شيكات تحت التحصيل</a>
   <a class="nav-link" onclick="showSection('journal-entries',this)">القيود اليومية</a>
   <a class="nav-link" onclick="showSection('reports',this)">التقارير</a>
+  <div class="px-3 pt-2 pb-1" style="font-size:.72rem;font-weight:600;color:#9ca3af">التقارير المالية</div>
+  <a class="nav-link" onclick="showSection('fin-tb',this)">ميزان المراجعة</a>
+  <a class="nav-link" onclick="showSection('fin-is',this)">قائمة الدخل</a>
+  <a class="nav-link" onclick="showSection('fin-bs',this)">المركز المالي</a>
+  <a class="nav-link" onclick="showSection('fin-cf',this)">قائمة التدفقات النقدية</a>
   <a class="nav-link" onclick="showSection('saudi-vat',this)">إقرار ضريبة القيمة المضافة</a>
   <a class="nav-link" onclick="showSection('saudi-zakat',this)">إقرار الزكاة</a></div>
   <a class="nav-link" onclick="toggleMenu('sales-menu')"><i class="fas fa-shopping-cart"></i> المبيعات والعملاء</a>
@@ -174,6 +179,7 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   <div class="card p-3 mt-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-4"><label>الحساب</label><select id="report-account" class="form-select"></select></div><div class="col-md-2"><label>من تاريخ</label><input type="date" id="report-from" class="form-control"></div><div class="col-md-2"><label>إلى تاريخ</label><input type="date" id="report-to" class="form-control"></div><div class="col-md-2"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="report-include-sub" checked><label class="form-check-label" for="report-include-sub">تضمين الفرعية</label></div></div><div class="col-md-2"><button class="btn btn-info w-100" onclick="generateReport()">عرض الكشف</button></div></div></div>
   <div class="card p-3"><div class="d-flex justify-content-between align-items-center mb-3"><h5 id="report-title" class="mb-0"></h5><button class="btn btn-outline-danger" onclick="exportReportPDF()">تصدير PDF</button></div>
   <table class="table table-hover"><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>الطرف</th><th>الحساب</th><th>مدين</th><th>دائن</th><th>رصيد مدين</th><th>رصيد دائن</th></tr></thead><tbody id="report-table-body"></tbody><tfoot id="report-table-foot"></tfoot></table></div></div>
+<div id="fin-tb" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h2>ميزان المراجعة</h2><span class="badge bg-primary p-2"><i class="fas fa-scale-balanced"></i> كل الحسابات — مدين ودائن</span></div><div class="card p-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3 col-6"><label>من تاريخ</label><input type="date" id="fin-tb-from" class="form-control"></div><div class="col-md-3 col-6"><label>إلى تاريخ</label><input type="date" id="fin-tb-to" class="form-control"></div><div class="col-md-2 col-6"><button class="btn btn-primary w-100" onclick="finShow('fin-tb')"><i class="fas fa-calculator"></i> عرض</button></div><div class="col-md-2 col-6"><button class="btn btn-outline-secondary w-100" onclick="finResetDates('fin-tb')"><i class="fas fa-rotate-left"></i> الكل</button></div><div class="col-md-2 col-12"><button class="btn btn-outline-danger w-100" onclick="finPrint('fin-tb-out','fin-tb')"><i class="fas fa-print"></i> طباعة</button></div></div></div><div id="fin-tb-out"></div></div><div id="fin-is" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h2>قائمة الدخل</h2><span class="badge bg-primary p-2"><i class="fas fa-chart-line"></i> الإيرادات والمصروفات</span></div><div class="card p-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3 col-6"><label>من تاريخ</label><input type="date" id="fin-is-from" class="form-control"></div><div class="col-md-3 col-6"><label>إلى تاريخ</label><input type="date" id="fin-is-to" class="form-control"></div><div class="col-md-2 col-6"><button class="btn btn-primary w-100" onclick="finShow('fin-is')"><i class="fas fa-calculator"></i> عرض</button></div><div class="col-md-2 col-6"><button class="btn btn-outline-secondary w-100" onclick="finResetDates('fin-is')"><i class="fas fa-rotate-left"></i> الكل</button></div><div class="col-md-2 col-12"><button class="btn btn-outline-danger w-100" onclick="finPrint('fin-is-out','fin-is')"><i class="fas fa-print"></i> طباعة</button></div></div></div><div id="fin-is-out"></div></div><div id="fin-bs" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h2>المركز المالي</h2><span class="badge bg-primary p-2"><i class="fas fa-building-columns"></i> الأصول والخصوم وحقوق الملكية</span></div><div class="card p-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3 col-6"><label>في تاريخ</label><input type="date" id="fin-bs-to" class="form-control"></div><div class="col-md-2 col-6"><button class="btn btn-primary w-100" onclick="finShow('fin-bs')"><i class="fas fa-calculator"></i> عرض</button></div><div class="col-md-2 col-6"><button class="btn btn-outline-secondary w-100" onclick="finResetDates('fin-bs')"><i class="fas fa-rotate-left"></i> الكل</button></div><div class="col-md-2 col-12"><button class="btn btn-outline-danger w-100" onclick="finPrint('fin-bs-out','fin-bs')"><i class="fas fa-print"></i> طباعة</button></div></div></div><div id="fin-bs-out"></div></div><div id="fin-cf" class="section-view"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h2>قائمة التدفقات النقدية</h2><span class="badge bg-primary p-2"><i class="fas fa-money-bill-wave"></i> تشغيلية / استثمارية / تمويلية</span></div><div class="card p-3 mb-3"><div class="row g-3 align-items-end"><div class="col-md-3 col-6"><label>من تاريخ</label><input type="date" id="fin-cf-from" class="form-control"></div><div class="col-md-3 col-6"><label>إلى تاريخ</label><input type="date" id="fin-cf-to" class="form-control"></div><div class="col-md-2 col-6"><button class="btn btn-primary w-100" onclick="finShow('fin-cf')"><i class="fas fa-calculator"></i> عرض</button></div><div class="col-md-2 col-6"><button class="btn btn-outline-secondary w-100" onclick="finResetDates('fin-cf')"><i class="fas fa-rotate-left"></i> الكل</button></div><div class="col-md-2 col-12"><button class="btn btn-outline-danger w-100" onclick="finPrint('fin-cf-out','fin-cf')"><i class="fas fa-print"></i> طباعة</button></div></div></div><div id="fin-cf-out"></div></div>
   <div id="customers-mgmt" class="section-view"><h2>إدارة العملاء</h2>
   <div class="card p-4 mb-4" id="cust-form-card"><form id="customer-form" onsubmit="saveCustomer(event)"><input type="hidden" id="cust-edit-code">
   <div class="row g-4 mb-3"><div class="col-md-2"><label>كود العميل (تلقائي)</label><input type="text" id="cust-code" class="form-control" readonly></div><div class="col-md-4"><label>اسم العميل *</label><input type="text" id="cust-name" class="form-control" required></div><div class="col-md-3"><label>رقم الموبايل *</label><input type="text" id="cust-phone" class="form-control" required></div><div class="col-md-3"><label>البطاقة الضريبية *</label><input type="text" id="cust-tax" class="form-control" required></div></div>
@@ -406,7 +412,7 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   function loadSettingsToForm(){const s=getSettings();document.getElementById('set-company').value=s.company||'';document.getElementById('set-tax').value=s.taxNo||'';document.getElementById('set-currency').value=s.currency||'ج.م (EGP)';document.getElementById('set-language').value=s.language||'ar'}
   function saveSettings(){try{localStorage.setItem('settings',JSON.stringify({company:document.getElementById('set-company').value.trim(),taxNo:document.getElementById('set-tax').value.trim(),currency:document.getElementById('set-currency').value,language:document.getElementById('set-language').value}))}catch(e){}location.reload()}
   function trStr(s){return s}
-  function translateDom(root){if(!isEn())return;try{root.querySelectorAll('h2,h4,h5,h6,label,th,.nav-link').forEach(el=>{const t=el.textContent;const M={'الرئيسية':'Home','الحسابات العامة':'General Accounting','شجرة الحسابات':'Chart of Accounts','الخزينة النقدية':'Cash Treasury','خزينة أوراق القبض':'Notes Receivable','شيكات تحت التحصيل':'Checks Under Collection','القيود اليومية':'Journal Entries','التقارير':'Reports','المبيعات والعملاء':'Sales & Customers','إدارة العملاء':'Customers','إنشاء فاتورة':'Create Invoice','مردودات المبيعات':'Sales Returns','كشف حساب العملاء':'Customer Statement','المشتريات والموردين':'Purchases & Suppliers','إدارة الموردين':'Suppliers','إنشاء فاتورة شراء':'Purchase Invoice','مرتجعات المشتريات':'Purchase Returns','كشف حساب الموردين':'Supplier Statement','الشئون الإدارية':'HR','إدارة الموظفين':'Employees','المرتبات':'Payroll','كشف السلف':'Advances','كشف حساب عهد الموظفين':'Custody','المخزون':'Inventory','إدارة المخزون':'Inventory Mgmt','أذون الصرف':'Dispatch','إذن الإضافة':'Addition','الإعدادات':'Settings','إدارة المستخدمين والصلاحيات':'Users & Permissions','تصدير واستيراد البيانات (للأدمن فقط)':'Data Export/Import (Admin)'};if(M[t])el.textContent=M[t]})}catch(e){}}
+  function translateDom(root){if(!isEn())return;try{root.querySelectorAll('h2,h4,h5,h6,label,th,.nav-link').forEach(el=>{const t=el.textContent;const M={'الرئيسية':'Home','الحسابات العامة':'General Accounting','شجرة الحسابات':'Chart of Accounts','الخزينة النقدية':'Cash Treasury','خزينة أوراق القبض':'Notes Receivable','شيكات تحت التحصيل':'Checks Under Collection','القيود اليومية':'Journal Entries','التقارير':'Reports','المبيعات والعملاء':'Sales & Customers','إدارة العملاء':'Customers','إنشاء فاتورة':'Create Invoice','مردودات المبيعات':'Sales Returns','كشف حساب العملاء':'Customer Statement','المشتريات والموردين':'Purchases & Suppliers','إدارة الموردين':'Suppliers','إنشاء فاتورة شراء':'Purchase Invoice','مرتجعات المشتريات':'Purchase Returns','كشف حساب الموردين':'Supplier Statement','الشئون الإدارية':'HR','إدارة الموظفين':'Employees','المرتبات':'Payroll','كشف السلف':'Advances','كشف حساب عهد الموظفين':'Custody','المخزون':'Inventory','إدارة المخزون':'Inventory Mgmt','أذون الصرف':'Dispatch','إذن الإضافة':'Addition','الإعدادات':'Settings','إدارة المستخدمين والصلاحيات':'Users & Permissions','تصدير واستيراد البيانات (للأدمن فقط)':'Data Export/Import (Admin)','التقارير المالية':'Financial Reports','ميزان المراجعة':'Trial Balance','قائمة الدخل':'Income Statement','المركز المالي':'Balance Sheet','قائمة التدفقات النقدية':'Cash Flow Statement'};if(M[t])el.textContent=M[t]})}catch(e){}}
   function trDom(){translateDom(document.body)}
   function entityDrop(iid,hid,rid,key,reset){try{const inp=document.getElementById(iid),hidE=document.getElementById(hid),res=document.getElementById(rid);if(!inp||!res)return;if(reset)hidE.value='';const q=normDigits(inp.value||'').trim();const list=DB.get(key).filter(c=>!q||(c.name||'').includes(q)||(c.code||'').includes(q));res.innerHTML='';if(!list.length){const d=document.createElement('div');d.textContent=q?'لا توجد نتائج مطابقة':'لا توجد بيانات محفوظة بعد';d.style.color='#999';d.onclick=()=>{res.style.display='none'};res.appendChild(d)}else{list.forEach(c=>{const d=document.createElement('div');d.textContent=c.code+' - '+c.name;d.onclick=()=>{inp.value=c.code+' - '+c.name;hidE.value=c.code;res.style.display='none'};res.appendChild(d)})}res.style.display='block'}catch(e){}}
   function hideAllSearchResults(){document.querySelectorAll('.search-results').forEach(r=>r.style.display='none')}
@@ -414,7 +420,295 @@ body.lang-en .topbar .tb-user{margin-right:0;margin-left:auto}
   function balTds(b){if(b>0.004)return '<td class="fw-bold text-primary">'+b.toFixed(2)+'</td><td>-</td>';if(b<-0.004)return '<td>-</td><td class="fw-bold text-success">'+(-b).toFixed(2)+'</td>';return '<td>-</td><td>-</td>'}
   function initSystem(){if(!localStorage.getItem('erp_init')){DB.set('accounts',[{code:'1000',name:'الأصول',parent:null},{code:'1100',name:'الأصول المتداولة',parent:'1000'},{code:'1110',name:'الصندوق (الخزينة)',parent:'1100'},{code:'1120',name:'البنوك',parent:'1100'},{code:'1130',name:'أوراق القبض',parent:'1100'},{code:'1140',name:'ذمم العملاء',parent:'1100'},{code:'1200',name:'المخزون',parent:'1000'},{code:'2000',name:'الخصوم',parent:null},{code:'2100',name:'الخصوم المتداولة',parent:'2000'},{code:'2110',name:'أوراق الدفع',parent:'2100'},{code:'3000',name:'حقوق الملكية',parent:null},{code:'3100',name:'رأس المال',parent:'3000'},{code:'4000',name:'الإيرادات',parent:null},{code:'4100',name:'إيرادات المبيعات',parent:'4000'},{code:'5000',name:'المصروفات',parent:null}]);localStorage.setItem('erp_init','true')}migrateData();refreshAll()}
   function migrateData(){const jes=DB.get('journal_entries');jes.forEach(je=>{if(je.total==null)je.total=(je.rows||[]).reduce((s,r)=>s+(r.debit||0),0);if(je.auto===undefined)je.auto=/فاتورة|مرتجع|مرتبات/.test(je.desc||'');if(!je.rows)je.rows=[]});DB.set('journal_entries',jes);const accs=DB.get('accounts');if(accs.some(a=>a.code==='1120')&&!accs.some(a=>a.parent==='1120'))accs.push({code:'1121',name:'البنك الرئيسي',parent:'1120'});if(accs.some(a=>a.code==='2100')&&!accs.some(a=>a.code==='2120'))accs.push({code:'2120',name:'ذمم الموردين',parent:'2100'});if(accs.some(a=>a.code==='1130')&&!accs.some(a=>a.code==='1131'))accs.push({code:'1131',name:'شيكات تحت التحصيل',parent:'1130'});if(accs.some(a=>a.code==='1100')){if(!accs.some(a=>a.code==='1150'))accs.push({code:'1150',name:'السلف',parent:'1100'});if(!accs.some(a=>a.code==='1160'))accs.push({code:'1160',name:'العهد',parent:'1100'});if(!accs.some(a=>a.code==='1170'))accs.push({code:'1170',name:'المرتبات',parent:'1100'})}if(accs.some(a=>a.code==='5000')){if(!accs.some(a=>a.code==='5100'))accs.push({code:'5100',name:'المرتبات',parent:'5000'});if(!accs.some(a=>a.code==='5200'))accs.push({code:'5200',name:'الجزاء الإداري',parent:'5000'});if(!accs.some(a=>a.code==='5300'))accs.push({code:'5300',name:'جزاء الغياب',parent:'5000'});if(!accs.some(a=>a.code==='5400'))accs.push({code:'5400',name:'المكافآت',parent:'5000'})}const lm={'1140':'customers','2120':'suppliers','1150':'employees','1160':'employees'};accs.forEach(a=>{if(a.linkType===undefined)a.linkType='';if(lm[a.code]&&!a.linkType)a.linkType=lm[a.code]});DB.set('accounts',accs)}
-  function showSection(id,el){try{if(id==="dashboard")updateDashboard();const c=document.getElementById("crumb");if(c&&el)c.innerText=el.innerText.trim()}catch(e){}if(ADMIN_ONLY.includes(id)&&!isAuthAdmin()){alert(NO_PERM);return}document.querySelectorAll('.section-view').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.sidebar .nav-link').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');hideAllSearchResults();if(id==='payroll')updatePayrollBalanceInfo()}
+/* ==================== التقارير المالية ==================== */
+function finNum(n){n=Number(n)||0;return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function finToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function finV(id){var e=document.getElementById(id);return e?e.value:''}
+function finSetDefault(id){var e=document.getElementById(id);if(e&&!e.value)e.value=finToday()}
+function finGroups(){var m=new Map();getAllLedgerEntries().forEach(function(e){var k=(e.ref||'')+'|'+(e.date||'');if(!m.has(k))m.set(k,{date:e.date||'',ref:e.ref||'',desc:e.desc||'',rows:[]});m.get(k).rows.push(e)});return Array.from(m.values())}
+function finKind(c){c=String(c||'');if(c[0]==='1')return 'asset';if(c[0]==='2')return 'liab';if(c[0]==='3')return 'equity';if(c[0]==='4')return 'rev';if(c[0]==='5')return 'exp';return 'other'}
+function finCashCodes(){var set=new Set();['1110','1120'].forEach(function(r){try{getSubtreeCodes(r).forEach(function(c){set.add(c)})}catch(e){}});if(!set.size){DB.get('accounts').forEach(function(a){if(String(a.code).slice(0,2)==='11')set.add(a.code)})}return set}
+function finIsInv(c){return String(c||'').slice(0,2)==='12'}
+function finBal(gs,from,to){var m=new Map();function g(c){if(!m.has(c))m.set(c,{open:0,dr:0,cr:0});return m.get(c)}gs.forEach(function(e){e.rows.forEach(function(r){var a=g(r.account),d=Number(r.debit)||0,c=Number(r.credit)||0;if(from&&e.date<from){a.open+=d-c;return}if(to&&e.date>to)return;a.dr+=d;a.cr+=c})});return m}
+function finAccName(c){var a=DB.get('accounts').find(function(x){return x.code===c});return a?a.name:('حساب '+c)}
+function finAccs(){var a=DB.get('accounts').slice();a.sort(function(x,y){return String(x.code).localeCompare(String(y.code),'en',{numeric:true})});return a}
+function finDepth(c,by){var n=0,cur=by[c],seen={};while(cur&&cur.parent&&by[cur.parent]&&!seen[cur.parent]){seen[cur.parent]=1;n++;cur=by[cur.parent]}return n}
+function finDate(d){if(!d)return '';var x=String(d).slice(0,10).split('-');return x.length===3?(x[2]+'/'+x[1]+'/'+x[0]):d}
+function finPeriod(from,to){return (from?'من '+finDate(from):'من أول حركة')+' ← '+(to?'إلى '+finDate(to):'آخر حركة')}
+function finCard(l,v,cls,ic){return '<div class="col-xl-3 col-md-6 mb-2"><div class="kpi '+(cls||'kpi-teal')+'"><div class="kpi-ic"><i class="fas '+(ic||'fa-calculator')+'"></i></div><div class="kpi-body"><div class="kpi-label">'+l+'</div><div class="kpi-val">'+v+'</div></div></div></div>'}
+function finResetDates(p){var f=document.getElementById(p+'-from'),t=document.getElementById(p+'-to');if(f)f.value='';if(t)t.value=finToday();finShow(p)}
+function finPrint(boxId,title){
+  var box=document.getElementById(boxId);
+  if(!box||!box.innerHTML.trim()){alert('اعرض التقرير أولاً');return}
+  var w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة');return}
+  var st=getSettings(),cl=st.company?(st.company+(st.taxNo?' — ضريبي: '+st.taxNo:'')+(st.currency?' — '+st.currency:'')):'';
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+title+'</title><style>'+
+    'body{font-family:Tahoma,Arial,sans-serif;padding:20px}h2{text-align:center;font-size:18px}'+
+    '.company{text-align:center;font-weight:bold}.meta{text-align:center;color:#666;font-size:.8rem}'+
+    'table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #888;padding:6px;font-size:12px;text-align:center}'+
+    'th{background:#eee}tfoot td{font-weight:bold;background:#f7f7f7}.table-responsive{overflow:visible}.card{border:0}'+
+    '.kpi{display:flex;justify-content:space-between;border:1px solid #ccc;padding:6px 8px;margin:3px 0;font-size:12px}'+
+    '.kpi-ic{display:none}.kpi-label{color:#555}.kpi-val{font-weight:bold}'+
+    '.row{display:flex;flex-wrap:wrap;gap:6px}.col-xl-3,.col-md-6{width:48%}.badge{background:#eee;padding:2px 6px;border-radius:4px;font-size:11px}'+
+    '.d-md-none{display:none!important}.d-none{display:block!important}'+
+    '.text-muted{color:#666;font-size:11px}</style></head><body>'+
+    (cl?'<div class="company">'+cl+'</div>':'')+'<h2>'+title+'</h2>'+
+    '<div class="meta">تاريخ الطباعة: '+new Date().toLocaleString('ar-EG')+'</div>'+box.innerHTML+
+    '<scr'+'ipt>window.onload=function(){window.print()};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+function finShow(id){
+  if(id==='fin-tb')finRenderTB();
+  else if(id==='fin-is')finRenderIS();
+  else if(id==='fin-bs')finRenderBS();
+  else if(id==='fin-cf')finRenderCF();
+}
+/* ---------- 1) ميزان المراجعة ---------- */
+function finRenderTB(){
+  finSetDefault('fin-tb-to');
+  var from=finV('fin-tb-from'),to=finV('fin-tb-to');
+  var bal=finBal(finGroups(),from,to);
+  var accs=finAccs(),by={};accs.forEach(function(a){by[a.code]=a});
+  var codes=accs.map(function(a){return a.code});
+  bal.forEach(function(v,c){if(!by[c])codes.push(c)});
+  var body='',cards='',od=0,oc=0,md=0,mc=0,cd=0,cc=0,n=0;
+  codes.forEach(function(c){
+    var b=bal.get(c);if(!b)return;
+    var close=b.open+b.dr-b.cr;
+    if(Math.abs(b.open)<0.005&&Math.abs(b.dr)<0.005&&Math.abs(b.cr)<0.005)return;
+    od+=b.open>0?b.open:0;oc+=b.open<0?-b.open:0;md+=b.dr;mc+=b.cr;
+    cd+=close>0?close:0;cc+=close<0?-close:0;n++;
+    var dp=finDepth(c,by);
+    body+='<tr><td class="account-code">'+c+'</td><td style="padding-right:'+(10+dp*18)+'px">'+finAccName(c)+'</td>'+
+      '<td class="text-end">'+(b.open>0.004?finNum(b.open):'-')+'</td><td class="text-end">'+(b.open<-0.004?finNum(-b.open):'-')+'</td>'+
+      '<td class="text-end">'+(b.dr>0.004?finNum(b.dr):'-')+'</td><td class="text-end">'+(b.cr>0.004?finNum(b.cr):'-')+'</td>'+
+      '<td class="text-end fw-bold">'+(close>0.004?finNum(close):'-')+'</td><td class="text-end fw-bold">'+(close<-0.004?finNum(-close):'-')+'</td></tr>';
+    var openTxt=Math.abs(b.open)<0.005?'-':finNum(Math.abs(b.open))+(b.open>0?' مدين':' دائن');
+    var closeTxt=Math.abs(close)<0.005?'0.00':finNum(Math.abs(close))+(close>0?' مدين':' دائن');
+    cards+='<div class="card p-2 mb-2"><div class="fw-bold" style="padding-right:'+(dp*12)+'px">'+c+' — '+finAccName(c)+'</div>'+
+      '<div class="row g-1 mt-1" style="font-size:.78rem">'+
+      '<div class="col-4"><div class="text-muted">افتتاحي</div>'+openTxt+'</div>'+
+      '<div class="col-4"><div class="text-muted">حركة الفترة</div>'+finNum(b.dr)+' / '+finNum(b.cr)+'</div>'+
+      '<div class="col-4"><div class="text-muted">الرصيد</div><b class="'+(close>0?'text-primary':'text-success')+'">'+closeTxt+'</b></div></div></div>';
+  });
+  var ok=Math.abs(md-mc)<0.005;
+  var h='<div class="card p-3 mb-3"><div class="row g-3">'+
+    finCard('إجمالي الحركة المدينة',finNum(md),'kpi-teal','fa-arrow-down')+
+    finCard('إجمالي الحركة الدائنة',finNum(mc),'kpi-blue','fa-arrow-up')+
+    finCard('عدد الحسابات',String(n),'kpi-purple','fa-list')+
+    finCard('حالة الميزان',ok?'متوازن':'غير متوازن — فرق '+finNum(md-mc),ok?'kpi-green':'kpi-red','fa-scale-balanced')+
+    '</div></div>';
+  h+='<div class="card p-3"><div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">'+
+    '<h5 class="mb-0">ميزان المراجعة — '+finPeriod(from,to)+'</h5>'+
+    '<span class="badge '+(ok?'bg-success':'bg-danger')+' p-2"><i class="fas '+(ok?'fa-check':'fa-triangle-exclamation')+'"></i> '+(ok?'مدين = دائن':'فرق '+finNum(md-mc))+'</span></div>'+
+    '<div class="d-md-none">'+(cards||'<div class="text-center text-muted py-3">لا توجد حركات في الفترة المحددة</div>')+
+    '<div class="card p-2 bg-light"><div class="fw-bold mb-1">الإجمالي</div><div class="row g-1" style="font-size:.78rem">'+
+    '<div class="col-6">حركة مدينة: <b>'+finNum(md)+'</b></div><div class="col-6">حركة دائنة: <b>'+finNum(mc)+'</b></div>'+
+    '<div class="col-6">رصيد مدين: <b>'+finNum(cd)+'</b></div><div class="col-6">رصيد دائن: <b>'+finNum(cc)+'</b></div></div></div></div>'+
+    '<div class="d-none d-md-block table-responsive"><table class="table table-sm table-bordered bg-white align-middle"><thead><tr>'+
+    '<th>الكود</th><th>اسم الحساب</th><th class="text-end">مدين افتتاحي</th><th class="text-end">دائن افتتاحي</th>'+
+    '<th class="text-end">حركة مدينة</th><th class="text-end">حركة دائنة</th><th class="text-end">رصيد مدين</th><th class="text-end">رصيد دائن</th></tr></thead><tbody>';
+  h+=body||'<tr><td colspan="8" class="text-center text-muted">لا توجد حركات في الفترة المحددة</td></tr>';
+  h+='</tbody><tfoot><tr class="table-light fw-bold"><td colspan="2" class="text-end">الإجمالي</td>'+
+    '<td class="text-end">'+finNum(od)+'</td><td class="text-end">'+finNum(oc)+'</td>'+
+    '<td class="text-end">'+finNum(md)+'</td><td class="text-end">'+finNum(mc)+'</td>'+
+    '<td class="text-end">'+finNum(cd)+'</td><td class="text-end">'+finNum(cc)+'</td></tr></tfoot></table></div></div>'+
+    '<div class="small text-muted mt-2">الرصيد الافتتاحي = كل الحركات قبل تاريخ البداية. الأرصدة الختامية = افتتاحي + مدين − دائن. الميزان بيتوازن لما إجمالي المدين يساوي إجمالي الدائن.</div></div>';
+  document.getElementById('fin-tb-out').innerHTML=h;
+}
+/* ---------- 2) قائمة الدخل ---------- */
+function finRenderIS(){
+  finSetDefault('fin-is-to');
+  var from=finV('fin-is-from'),to=finV('fin-is-to');
+  var gs=finGroups().filter(function(g){return (!from||g.date>=from)&&(!to||g.date<=to)});
+  var rev={},exp={},cogs={};
+  gs.forEach(function(g){
+    var invDec=0;
+    g.rows.forEach(function(r){if(finIsInv(r.account))invDec+=(Number(r.credit)||0)-(Number(r.debit)||0)});
+    var left=invDec>0?invDec:0;
+    g.rows.forEach(function(r){
+      var d=Number(r.debit)||0,c=Number(r.credit)||0,k=finKind(r.account);
+      if(k==='rev'){rev[r.account]=(rev[r.account]||0)+(c-d)}
+      else if(k==='exp'){
+        var cg=0;if(left>0.004&&d>0){cg=Math.min(d,left);left-=cg}
+        if(cg>0.004)cogs[r.account]=(cogs[r.account]||0)+cg;
+        exp[r.account]=(exp[r.account]||0)+(d-cg-c);
+      }
+    });
+  });
+  var tR=0,tC=0,tE=0;
+  Object.keys(rev).forEach(function(k){tR+=rev[k]});
+  Object.keys(cogs).forEach(function(k){tC+=cogs[k]});
+  Object.keys(exp).forEach(function(k){tE+=exp[k]});
+  var gross=tR-tC,net=gross-tE;
+  var h='<div class="card p-3 mb-3"><div class="row g-3">'+
+    finCard('إجمالي الإيرادات',finNum(tR),'kpi-green','fa-chart-line')+
+    finCard('تكلفة المبيعات',finNum(tC),'kpi-amber','fa-boxes')+
+    finCard('مجمل الربح',finNum(gross),'kpi-teal','fa-percent')+
+    finCard('صافي الربح',finNum(net),net>=0?'kpi-blue':'kpi-red','fa-coins')+
+    '</div></div>';
+  h+='<div class="card p-3"><div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">'+
+    '<h5 class="mb-0">قائمة الدخل — '+finPeriod(from,to)+'</h5>'+
+    '<span class="badge '+(net>=0?'bg-success':'bg-danger')+' p-2"><i class="fas '+(net>=0?'fa-arrow-trend-up':'fa-arrow-trend-down')+'"></i> '+(net>=0?'ربح':'خسارة')+'</span></div>'+
+    '<div class="table-responsive"><table class="table table-sm table-bordered bg-white align-middle"><thead><tr><th>البند</th><th class="text-end" style="width:190px">المبلغ</th></tr></thead><tbody>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">الإيرادات</td></tr>';
+  var rk=Object.keys(rev).sort();
+  if(rk.length){rk.forEach(function(k){h+='<tr><td class="ps-4">'+k+' — '+finAccName(k)+'</td><td class="text-end">'+finNum(rev[k])+'</td></tr>'})}
+  else h+='<tr><td class="ps-4 text-muted">لا توجد إيرادات في الفترة</td><td class="text-end">0.00</td></tr>';
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي الإيرادات</td><td class="text-end">'+finNum(tR)+'</td></tr>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">تكلفة المبيعات</td></tr>';
+  var ck=Object.keys(cogs).sort();
+  if(ck.length){ck.forEach(function(k){h+='<tr><td class="ps-4">'+k+' — '+finAccName(k)+'</td><td class="text-end">('+finNum(cogs[k])+')</td></tr>'})}
+  else h+='<tr><td class="ps-4 text-muted">مفيش قيد تكلفة مبيعات مسجل (مدين 5xxx / دائن 1200)</td><td class="text-end">0.00</td></tr>';
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي تكلفة المبيعات</td><td class="text-end">('+finNum(tC)+')</td></tr>';
+  h+='<tr class="fw-bold table-light"><td class="text-end">مجمل الربح</td><td class="text-end">'+finNum(gross)+'</td></tr>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">المصروفات التشغيلية</td></tr>';
+  var ek=Object.keys(exp).sort();
+  if(ek.length){ek.forEach(function(k){h+='<tr><td class="ps-4">'+k+' — '+finAccName(k)+'</td><td class="text-end">'+finNum(exp[k])+'</td></tr>'})}
+  else h+='<tr><td class="ps-4 text-muted">لا توجد مصروفات في الفترة</td><td class="text-end">0.00</td></tr>';
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي المصروفات التشغيلية</td><td class="text-end">'+finNum(tE)+'</td></tr>';
+  h+='<tr class="table-light fw-bold fs-6"><td class="text-end">صافي الربح (الإيرادات − التكلفة − المصروفات)</td><td class="text-end '+(net>=0?'text-success':'text-danger')+'">'+finNum(net)+'</td></tr>';
+  h+='</tbody></table></div><div class="small text-muted mt-2">الإيرادات = دائن − مدين على حسابات 4xxx (عشان مرتجع المبيعات يقللها). المصروفات = مدين − دائن على حسابات 5xxx. البرنامج بيحمّل المشتريات على المخزون 1200 ومش بيسجل تكلفة مبيعات تلقائياً، فأي قيد تكلفة مبيعات (مدين 5xxx / دائن 1200) بيتفصل هنا لوحده ومش بيتحسب مرتين.</div></div>';
+  document.getElementById('fin-is-out').innerHTML=h;
+}
+/* ---------- 3) المركز المالي ---------- */
+function finRenderBS(){
+  finSetDefault('fin-bs-to');
+  var to=finV('fin-bs-to');
+  var bal=finBal(finGroups(),'',to);
+  var accs=finAccs(),by={};accs.forEach(function(a){by[a.code]=a});
+  var codes=accs.map(function(a){return a.code});
+  bal.forEach(function(v,c){if(!by[c])codes.push(c)});
+  var curA=[],nonA=[],curL=[],nonL=[],eq=[],rev=0,exp=0,other=0;
+  codes.forEach(function(c){
+    var b=bal.get(c);if(!b)return;
+    var close=b.open+b.dr-b.cr;if(Math.abs(close)<0.005)return;
+    var k=finKind(c),dp=finDepth(c,by);
+    if(k==='asset'){var it={code:c,v:close,dp:dp};(/^1[12]/.test(c)?curA:nonA).push(it)}
+    else if(k==='liab'){var it2={code:c,v:-close,dp:dp};(/^21/.test(c)?curL:nonL).push(it2)}
+    else if(k==='equity'){eq.push({code:c,v:-close,dp:dp})}
+    else if(k==='rev'){rev+=-close}
+    else if(k==='exp'){exp+=close}
+    else{other+=-close}
+  });
+  var sum=function(a){return a.reduce(function(s,x){return s+x.v},0)};
+  var tCurA=sum(curA),tNonA=sum(nonA),tA=tCurA+tNonA;
+  var tCurL=sum(curL),tNonL=sum(nonL),tL=tCurL+tNonL;
+  var tEq=sum(eq),profit=rev-exp,tEqAll=tEq+profit+other,tLE=tL+tEqAll;
+  var ok=Math.abs(tA-tLE)<0.01;
+  var line=function(x,cls){return '<tr><td class="ps-4 '+(cls||'')+'">'+x.code+' — '+finAccName(x.code)+'</td><td class="text-end '+(cls||'')+'">'+finNum(x.v)+'</td></tr>'};
+  var h='<div class="card p-3 mb-3"><div class="row g-3">'+
+    finCard('إجمالي الأصول',finNum(tA),'kpi-teal','fa-building-columns')+
+    finCard('إجمالي الخصوم',finNum(tL),'kpi-red','fa-file-invoice-dollar')+
+    finCard('حقوق الملكية + النتيجة',finNum(tEqAll),'kpi-purple','fa-scale-balanced')+
+    finCard('حالة المركز المالي',ok?'متوازن':'غير متوازن — فرق '+finNum(tA-tLE),ok?'kpi-green':'kpi-red','fa-check-double')+
+    '</div></div>';
+  h+='<div class="card p-3"><div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">'+
+    '<h5 class="mb-0">المركز المالي — في '+to+'</h5>'+
+    '<span class="badge '+(ok?'bg-success':'bg-danger')+' p-2"><i class="fas '+(ok?'fa-check':'fa-triangle-exclamation')+'"></i> '+(ok?'الأصول = الخصوم + حقوق الملكية':'فرق '+finNum(tA-tLE))+'</span></div>'+
+    '<div class="table-responsive"><table class="table table-sm table-bordered bg-white align-middle"><thead><tr><th>البند</th><th class="text-end" style="width:190px">المبلغ</th></tr></thead><tbody>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">الأصول</td></tr>';
+  h+='<tr class="fw-bold"><td>الأصول المتداولة</td><td></td></tr>';
+  curA.forEach(function(x){h+=line(x)});
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي الأصول المتداولة</td><td class="text-end">'+finNum(tCurA)+'</td></tr>';
+  if(nonA.length){
+    h+='<tr class="fw-bold"><td>الأصول غير المتداولة</td><td></td></tr>';
+    nonA.forEach(function(x){h+=line(x)});
+    h+='<tr class="fw-bold"><td class="text-end">إجمالي الأصول غير المتداولة</td><td class="text-end">'+finNum(tNonA)+'</td></tr>';
+  }
+  h+='<tr class="table-light fw-bold"><td class="text-end">إجمالي الأصول</td><td class="text-end">'+finNum(tA)+'</td></tr>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">الخصوم وحقوق الملكية</td></tr>';
+  h+='<tr class="fw-bold"><td>الخصوم المتداولة</td><td></td></tr>';
+  curL.forEach(function(x){h+=line(x)});
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي الخصوم المتداولة</td><td class="text-end">'+finNum(tCurL)+'</td></tr>';
+  if(nonL.length){
+    h+='<tr class="fw-bold"><td>الخصوم غير المتداولة</td><td></td></tr>';
+    nonL.forEach(function(x){h+=line(x)});
+    h+='<tr class="fw-bold"><td class="text-end">إجمالي الخصوم غير المتداولة</td><td class="text-end">'+finNum(tNonL)+'</td></tr>';
+  }
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي الخصوم</td><td class="text-end">'+finNum(tL)+'</td></tr>';
+  h+='<tr class="fw-bold"><td>حقوق الملكية</td><td></td></tr>';
+  eq.forEach(function(x){h+=line(x)});
+  h+='<tr><td class="ps-4">صافي ربح الفترة (من البداية حتى '+to+')</td><td class="text-end">'+finNum(profit)+'</td></tr>';
+  if(Math.abs(other)>0.005)h+='<tr><td class="ps-4 text-warning">حسابات غير مصنفة (كود خارج 1–5) — راجع شجرة الحسابات</td><td class="text-end text-warning">'+finNum(other)+'</td></tr>';
+  h+='<tr class="fw-bold"><td class="text-end">إجمالي حقوق الملكية</td><td class="text-end">'+finNum(tEqAll)+'</td></tr>';
+  h+='<tr class="table-light fw-bold fs-6"><td class="text-end">إجمالي الخصوم وحقوق الملكية</td><td class="text-end">'+finNum(tLE)+'</td></tr>';
+  h+='</tbody></table></div><div class="small text-muted mt-2">الأصول = أرصدة حسابات 1xxx (مدين − دائن). الخصوم = 2xxx، حقوق الملكية = 3xxx، وصافي ربح الفترة بيتحسب من حسابات الإيرادات والمصروفات لأن البرنامج مش بيعمل قيد إغلاق تلقائي. المركز بيتوازن لما الأصول تساوي الخصوم + حقوق الملكية.</div></div>';
+  document.getElementById('fin-bs-out').innerHTML=h;
+}
+/* ---------- 4) قائمة التدفقات النقدية ---------- */
+function finFlowKind(c){
+  c=String(c||'');
+  if(c[0]==='1')return /^1[3-9]/.test(c)?'inv':'op';
+  if(c[0]==='2')return /^2[2-9]/.test(c)?'fin':'op';
+  if(c[0]==='3')return 'fin';
+  return 'op';
+}
+function finRenderCF(){
+  finSetDefault('fin-cf-to');
+  var from=finV('fin-cf-from'),to=finV('fin-cf-to');
+  var cash=finCashCodes();
+  var all=finGroups();
+  var opening=0;
+  if(from){all.forEach(function(g){if(g.date<from){g.rows.forEach(function(r){if(cash.has(r.account))opening+=(Number(r.debit)||0)-(Number(r.credit)||0)})}})}
+  var sec={op:{},inv:{},fin:{}},delta=0;
+  all.forEach(function(g){
+    if((from&&g.date<from)||(to&&g.date>to))return;
+    var cd=0;
+    g.rows.forEach(function(r){if(cash.has(r.account))cd+=(Number(r.debit)||0)-(Number(r.credit)||0)});
+    if(Math.abs(cd)<0.004)return;
+    delta+=cd;
+    g.rows.forEach(function(r){
+      if(cash.has(r.account))return;
+      var eff=(Number(r.credit)||0)-(Number(r.debit)||0);
+      if(Math.abs(eff)<0.004)return;
+      var k=finFlowKind(r.account);
+      sec[k][r.account]=(sec[k][r.account]||0)+eff;
+    });
+  });
+  var sum=function(o){var s=0;Object.keys(o).forEach(function(k){s+=o[k]});return s};
+  var op=sum(sec.op),inv=sum(sec.inv),fin=sum(sec.fin);
+  var net=op+inv+fin;
+  var bal=finBal(all,'',to),close=0;
+  bal.forEach(function(v,c){if(cash.has(c))close+=v.open+v.dr-v.cr});
+  var calc=opening+net;
+  var ok=Math.abs(calc-close)<0.01&&Math.abs(net-delta)<0.01;
+  var rowsOf=function(o,cls){
+    var ks=Object.keys(o).sort(function(a,b){return Math.abs(o[b])-Math.abs(o[a])});
+    var s='';
+    ks.forEach(function(k){
+      s+='<tr><td class="ps-4">'+k+' — '+finAccName(k)+'</td><td class="text-end '+(o[k]>=0?'text-success':'text-danger')+'">'+(o[k]>=0?'':'(')+finNum(Math.abs(o[k]))+(o[k]>=0?'':')')+'</td></tr>';
+    });
+    return s||'<tr><td class="ps-4 text-muted">لا توجد حركة نقدية في القسم ده</td><td class="text-end">0.00</td></tr>';
+  };
+  var h='<div class="card p-3 mb-3"><div class="row g-3">'+
+    finCard('التدفقات التشغيلية',finNum(op),op>=0?'kpi-teal':'kpi-red','fa-gears')+
+    finCard('التدفقات الاستثمارية',finNum(inv),inv>=0?'kpi-blue':'kpi-amber','fa-chart-simple')+
+    finCard('التدفقات التمويلية',finNum(fin),fin>=0?'kpi-purple':'kpi-red','fa-landmark')+
+    finCard('رصيد النقدية آخر الفترة',finNum(close),'kpi-green','fa-money-bill-wave')+
+    '</div></div>';
+  h+='<div class="card p-3"><div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">'+
+    '<h5 class="mb-0">قائمة التدفقات النقدية — '+finPeriod(from,to)+'</h5>'+
+    '<span class="badge '+(ok?'bg-success':'bg-danger')+' p-2"><i class="fas '+(ok?'fa-check':'fa-triangle-exclamation')+'"></i> '+(ok?'مطابقة أرصدة الخزينة والبنك':'فرق '+finNum(calc-close))+'</span></div>'+
+    '<div class="table-responsive"><table class="table table-sm table-bordered bg-white align-middle"><thead><tr><th>البند</th><th class="text-end" style="width:190px">المبلغ</th></tr></thead><tbody>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة التشغيلية</td></tr>';
+  h+=rowsOf(sec.op);
+  h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات التشغيلية</td><td class="text-end">'+finNum(op)+'</td></tr>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة الاستثمارية</td></tr>';
+  h+=rowsOf(sec.inv);
+  h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات الاستثمارية</td><td class="text-end">'+finNum(inv)+'</td></tr>';
+  h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة التمويلية</td></tr>';
+  h+=rowsOf(sec.fin);
+  h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات التمويلية</td><td class="text-end">'+finNum(fin)+'</td></tr>';
+  h+='<tr class="fw-bold table-light"><td class="text-end">صافي التغير في النقدية</td><td class="text-end">'+finNum(net)+'</td></tr>';
+  h+='<tr><td class="text-end">رصيد النقدية أول الفترة</td><td class="text-end">'+finNum(opening)+'</td></tr>';
+  h+='<tr class="fw-bold"><td class="text-end">رصيد النقدية آخر الفترة (محسوب)</td><td class="text-end">'+finNum(calc)+'</td></tr>';
+  h+='<tr class="table-light fw-bold fs-6"><td class="text-end">رصيد النقدية آخر الفترة (من أرصدة الصندوق والبنوك)</td><td class="text-end '+(ok?'text-success':'text-danger')+'">'+finNum(close)+'</td></tr>';
+  h+='</tbody></table></div><div class="small text-muted mt-2">الطريقة المباشرة: كل حركة على النقدية (1110 الصندوق + 1120 البنوك وفرعيها) بتتصنف حسب الحساب المقابل في نفس القيد — حسابات التشغيل (مبيعات، عملاء، موردين، مخزون، مصروفات) تشغيلية، أصول طويلة الأجل (13xx وأعلى) استثمارية، حقوق ملكية (3xxx) وقروض طويلة الأجل (22xx وأعلى) تمويلية. التحويل بين الصندوق والبنك بيتلغي تلقائياً.</div></div>';
+  document.getElementById('fin-cf-out').innerHTML=h;
+}
+
+  function showSection(id,el){try{if(id==="dashboard")updateDashboard();const c=document.getElementById("crumb");if(c&&el)c.innerText=el.innerText.trim()}catch(e){}if(ADMIN_ONLY.includes(id)&&!isAuthAdmin()){alert(NO_PERM);return}document.querySelectorAll('.section-view').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.sidebar .nav-link').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');hideAllSearchResults();if(id==='payroll')updatePayrollBalanceInfo();if(id&&id.indexOf('fin-')===0){try{finShow(id)}catch(e){console.error(e)}}}
   function toggleMenu(id){document.getElementById(id).classList.toggle('show')}
   function accName(c){const a=DB.get('accounts').find(x=>x.code===c);return a?a.code+' - '+a.name:(c||'-')}
   function getCustName(c){const x=DB.get('customers').find(x=>x.code===c);return x?x.name:c}
