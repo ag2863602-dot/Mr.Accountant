@@ -649,38 +649,82 @@ function finRenderCF(){
   var from=finV('fin-cf-from'),to=finV('fin-cf-to');
   var cash=finCashCodes();
   var all=finGroups();
-  var opening=0;
-  if(from){all.forEach(function(g){if(g.date<from){g.rows.forEach(function(r){if(cash.has(r.account))opening+=(Number(r.debit)||0)-(Number(r.credit)||0)})}})}
-  var sec={op:{},inv:{},fin:{}},delta=0;
+  var nameOf=function(c){return String(finAccName(c)||'').toLowerCase()};
+  var isFinAccount=function(c){return /^2[2-9]/.test(String(c||''))||/^3/.test(String(c||''))||/(loan|borrow|قرض|قروض|تمويل)/i.test(nameOf(c))};
+  var isOpening=function(g){
+    var s=String((g.desc||'')+' '+(g.ref||'')).toLowerCase();
+    return /opening\s+(balance|entry|journal)|opening balance|قيد\s*افتتاحي|الرصيد\s*الافتتاحي|افتتاح/.test(s);
+  };
+  var prior=new Map(),ending=new Map();
+  var addTo=function(m,r){
+    var c=String(r.account||''),v=m.get(c)||0;
+    m.set(c,v+(Number(r.debit)||0)-(Number(r.credit)||0));
+  };
   all.forEach(function(g){
-    if((from&&g.date<from)||(to&&g.date>to))return;
-    var cd=0;
-    g.rows.forEach(function(r){if(cash.has(r.account))cd+=(Number(r.debit)||0)-(Number(r.credit)||0)});
+    var beforePeriod=!!from&&g.date<from;
+    var openingEntry=isOpening(g)&&(!to||g.date<=to);
+    if(beforePeriod||openingEntry)g.rows.forEach(function(r){addTo(prior,r)});
+    if(!to||g.date<=to)g.rows.forEach(function(r){addTo(ending,r)});
+  });
+  var opening=0,close=0;
+  cash.forEach(function(c){opening+=prior.get(c)||0;close+=ending.get(c)||0});
+  var period=all.filter(function(g){return(!from||g.date>=from)&&(!to||g.date<=to)&&!isOpening(g)});
+  var netProfit=0,depAdd=0,disposalAdj=0,operatingRows=[{label:'صافي ربح الفترة',amount:0}];
+  var isDep=function(c){return /(depreciat|amortiz|إهلاك|اهلاك)/i.test(nameOf(c))};
+  var isDisposalResult=function(c){
+    var n=nameOf(c);
+    return /(gain|loss|profit|ربح|مكسب|خسارة|أرباح|خسائر)/i.test(n)&&
+      /(dispos|sale|asset|بيع|استبعاد|أصل|أصول|آلات|معدات)/i.test(n);
+  };
+  var sec={inv:[],fin:[]},delta=0;
+  period.forEach(function(g){
+    var cd=0,hasInv=false,hasFin=false;
+    g.rows.forEach(function(r){
+      var c=String(r.account||''),d=Number(r.debit)||0,cr=Number(r.credit)||0,k=finKind(c);
+      if(cash.has(c))cd+=d-cr;
+      else{
+        var effect=cr-d;
+        if(k==='rev'||k==='exp')netProfit+=effect;
+        if(isDep(c)&&k==='exp')depAdd+=d-cr;
+        if(isDisposalResult(c)&&(k==='rev'||k==='exp'))disposalAdj-=effect;
+        if(/^1[3-9]/.test(c))hasInv=true;
+        if(isFinAccount(c))hasFin=true;
+      }
+    });
     if(Math.abs(cd)<0.004)return;
     delta+=cd;
-    g.rows.forEach(function(r){
-      if(cash.has(r.account))return;
-      var eff=(Number(r.credit)||0)-(Number(r.debit)||0);
-      if(Math.abs(eff)<0.004)return;
-      var k=finFlowKind(r.account);
-      sec[k][r.account]=(sec[k][r.account]||0)+eff;
-    });
+    var target=hasInv?'inv':(hasFin?'fin':'');
+    if(target)sec[target].push({label:(g.date?finDate(g.date)+' — ':'')+(g.desc||'')+(g.ref?' ('+g.ref+')':''),amount:cd});
   });
-  var sum=function(o){var s=0;Object.keys(o).forEach(function(k){s+=o[k]});return s};
-  var op=sum(sec.op),inv=sum(sec.inv),fin=sum(sec.fin);
-  var net=op+inv+fin;
-  var bal=finBal(all,'',to),close=0;
-  bal.forEach(function(v,c){if(cash.has(c))close+=v.open+v.dr-v.cr});
-  var calc=opening+net;
+  operatingRows[0].amount=netProfit;
+  if(Math.abs(depAdd)>0.004)operatingRows.push({label:'إضافة مصروف الإهلاك غير النقدي',amount:depAdd});
+  if(Math.abs(disposalAdj)>0.004)operatingRows.push({label:'استبعاد ربح / إضافة خسارة بيع أو استبعاد الأصول',amount:disposalAdj});
+  var working={};
+  var codes=new Set();prior.forEach(function(v,c){codes.add(c)});ending.forEach(function(v,c){codes.add(c)});
+  codes.forEach(function(c){
+    if(cash.has(c))return;
+    if(!/^1[12]/.test(c)&&!/^21/.test(c))return;
+    if(isFinAccount(c))return;
+    var change=(ending.get(c)||0)-(prior.get(c)||0),amount=-change;
+    if(Math.abs(amount)>0.004)working[c]=amount;
+  });
+  Object.keys(working).sort().forEach(function(c){operatingRows.push({label:'تغير رأس المال العامل: '+c+' — '+finAccName(c),amount:working[c]})});
+  operatingRows.forEach(function(r){if(r.label!=='صافي ربح الفترة')netProfit+=r.amount});
+  var sumRows=function(a){return a.reduce(function(s,r){return s+r.amount},0)};
+  var op=netProfit,inv=sumRows(sec.inv),fin=sumRows(sec.fin);
+  var net=op+inv+fin,calc=opening+net;
   var ok=Math.abs(calc-close)<0.01&&Math.abs(net-delta)<0.01;
-  var rowsOf=function(o,cls){
-    var ks=Object.keys(o).sort(function(a,b){return Math.abs(o[b])-Math.abs(o[a])});
+  var fmt=function(v){return (v>=0?'':'(')+finNum(Math.abs(v))+(v>=0?'':')')};
+  var esc=function(s){return String(s||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})};
+  var cashRows=function(rows){
     var s='';
-    ks.forEach(function(k){
-      s+='<tr><td class="ps-4">'+k+' — '+finAccName(k)+'</td><td class="text-end '+(o[k]>=0?'text-success':'text-danger')+'">'+(o[k]>=0?'':'(')+finNum(Math.abs(o[k]))+(o[k]>=0?'':')')+'</td></tr>';
+    rows.slice().sort(function(a,b){return Math.abs(b.amount)-Math.abs(a.amount)}).forEach(function(r){
+      s+='<tr><td class="ps-4">'+esc(r.label)+'</td><td class="text-end '+(r.amount>=0?'text-success':'text-danger')+'">'+fmt(r.amount)+'</td></tr>';
     });
     return s||'<tr><td class="ps-4 text-muted">لا توجد حركة نقدية في القسم ده</td><td class="text-end">0.00</td></tr>';
   };
+  var operatingHtml='';
+  operatingRows.forEach(function(r){operatingHtml+='<tr><td class="ps-4">'+esc(r.label)+'</td><td class="text-end '+(r.amount>=0?'text-success':'text-danger')+'">'+fmt(r.amount)+'</td></tr>'});
   var h='<div class="card p-3 mb-3"><div class="row g-3">'+
     finCard('التدفقات التشغيلية',finNum(op),op>=0?'kpi-teal':'kpi-red','fa-gears')+
     finCard('التدفقات الاستثمارية',finNum(inv),inv>=0?'kpi-blue':'kpi-amber','fa-chart-simple')+
@@ -691,22 +735,23 @@ function finRenderCF(){
     '<h5 class="mb-0">قائمة التدفقات النقدية — '+finPeriod(from,to)+'</h5>'+
     '<span class="badge '+(ok?'bg-success':'bg-danger')+' p-2"><i class="fas '+(ok?'fa-check':'fa-triangle-exclamation')+'"></i> '+(ok?'مطابقة أرصدة الخزينة والبنك':'فرق '+finNum(calc-close))+'</span></div>'+
     '<div class="table-responsive"><table class="table table-sm table-bordered bg-white align-middle"><thead><tr><th>البند</th><th class="text-end" style="width:190px">المبلغ</th></tr></thead><tbody>';
-  h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة التشغيلية</td></tr>';
-  h+=rowsOf(sec.op);
+  h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة التشغيلية (الطريقة غير المباشرة)</td></tr>';
+  h+=operatingHtml;
   h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات التشغيلية</td><td class="text-end">'+finNum(op)+'</td></tr>';
   h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة الاستثمارية</td></tr>';
-  h+=rowsOf(sec.inv);
+  h+=cashRows(sec.inv);
   h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات الاستثمارية</td><td class="text-end">'+finNum(inv)+'</td></tr>';
   h+='<tr class="table-light fw-bold"><td colspan="2">التدفقات النقدية من الأنشطة التمويلية</td></tr>';
-  h+=rowsOf(sec.fin);
+  h+=cashRows(sec.fin);
   h+='<tr class="fw-bold"><td class="text-end">صافي التدفقات التمويلية</td><td class="text-end">'+finNum(fin)+'</td></tr>';
   h+='<tr class="fw-bold table-light"><td class="text-end">صافي التغير في النقدية</td><td class="text-end">'+finNum(net)+'</td></tr>';
   h+='<tr><td class="text-end">رصيد النقدية أول الفترة</td><td class="text-end">'+finNum(opening)+'</td></tr>';
   h+='<tr class="fw-bold"><td class="text-end">رصيد النقدية آخر الفترة (محسوب)</td><td class="text-end">'+finNum(calc)+'</td></tr>';
   h+='<tr class="table-light fw-bold fs-6"><td class="text-end">رصيد النقدية آخر الفترة (من أرصدة الصندوق والبنوك)</td><td class="text-end '+(ok?'text-success':'text-danger')+'">'+finNum(close)+'</td></tr>';
-  h+='</tbody></table></div><div class="small text-muted mt-2">الطريقة المباشرة: كل حركة على النقدية (1110 الصندوق + 1120 البنوك وفرعيها) بتتصنف حسب الحساب المقابل في نفس القيد — حسابات التشغيل (مبيعات، عملاء، موردين، مخزون، مصروفات) تشغيلية، أصول طويلة الأجل (13xx وأعلى) استثمارية، حقوق ملكية (3xxx) وقروض طويلة الأجل (22xx وأعلى) تمويلية. التحويل بين الصندوق والبنك بيتلغي تلقائياً.</div></div>';
+  h+='</tbody></table></div><div class="small text-muted mt-2">الطريقة غير المباشرة: تبدأ من صافي الربح، وتضيف المصروفات غير النقدية وتستبعد أرباح أو خسائر بيع الأصول، ثم تعدّل التغير في حسابات رأس المال العامل (11xx/12xx أصول متداولة غير نقدية و21xx خصوم متداولة غير مصنفة كقروض). التدفقات الاستثمارية تُحسب من حركة النقد في القيود التي تشمل أصولًا غير متداولة (13xx)، والتمويلية من القيود التي تشمل قروضًا (22xx+ أو حسابات مسماة كقروض/تمويل) أو حقوق ملكية (3xxx). يجب أن يتطابق صافي التغير مع حركة النقدية الفعلية؛ راجع أسماء حسابات الإهلاك وأرباح أو خسائر الاستبعاد إذا لم تظهر التسويات تلقائيًا.</div></div>';
   document.getElementById('fin-cf-out').innerHTML=h;
 }
+
 
   function showSection(id,el){try{if(id==="dashboard")updateDashboard();const c=document.getElementById("crumb");if(c&&el)c.innerText=el.innerText.trim()}catch(e){}if(ADMIN_ONLY.includes(id)&&!isAuthAdmin()){alert(NO_PERM);return}document.querySelectorAll('.section-view').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.sidebar .nav-link').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');hideAllSearchResults();if(id==='payroll')updatePayrollBalanceInfo();if(id&&id.indexOf('fin-')===0){try{finShow(id)}catch(e){console.error(e)}}}
   function toggleMenu(id){document.getElementById(id).classList.toggle('show')}
